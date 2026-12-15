@@ -6,7 +6,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [0.8.7] - 2026-12-15
+## [0.8.8] - 2026-12-15
 
 ### Changed
 
@@ -20,6 +20,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Preserve a modern sample's GPU and WebGL parameters during headed launches instead of replacing them with the host computer's card.
 - Avoid repeating the previous GPU across application restarts and reject repeated complete generated fingerprints.
 - Upgrade the previously bundled browser to the new pin and support Camoucore's packaged host-GPU probe entry point.
+- Build the bundled mail worker from a clean checkout before running PyInstaller.
 
 ## [0.8.6] - 2026-12-07
 
@@ -1353,8 +1354,8 @@ First public release after a comprehensive revamp.
   Camoufox owns fingerprint generation for consistency.
 - Committed profile data, leaked proxy credentials, and duplicate/backup files.
 
-[Unreleased]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.7...HEAD
-[0.8.7]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.6...v0.8.7
+[Unreleased]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.8...HEAD
+[0.8.8]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.6...v0.8.8
 [0.8.6]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.5...v0.8.6
 [0.8.5]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.4...v0.8.5
 [0.8.4]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.3...v0.8.4
