@@ -1,8 +1,9 @@
-"""Tests for direct Scrapfly fpgen fingerprint generation."""
+"""Tests for direct Apify fingerprint-suite generation."""
 
-import fpgen
 import pytest
 
+from camoufox_pm.core import apify_fingerprint as fpgen
+from camoufox_pm.core.apify_fingerprint import generate as apify_generate
 from camoufox_pm.core.fingerprint_generator import FingerprintGenerator
 from camoufox_pm.core.models import BrowserSettings
 
@@ -131,3 +132,44 @@ async def test_a_caller_may_take_whichever_card_is_drawn(monkeypatch):
     monkeypatch.setattr(fpgen, "generate", lambda _conditions: SAMPLE)
     _, third = await generator.generate_device({"os": "windows"})
     assert third["gpu"] == {"renderer": "GPU A"}
+
+
+@pytest.mark.asyncio
+async def test_an_exact_duplicate_full_sample_is_drawn_again(monkeypatch):
+    different = {**SAMPLE, "screen": {"width": 1920, "height": 1080}}
+    third = {**SAMPLE, "screen": {"width": 3440, "height": 1440}}
+    samples = iter((SAMPLE, different, SAMPLE, third))
+    monkeypatch.setattr(fpgen, "generate", lambda _conditions: next(samples))
+    generator = FingerprintGenerator()
+
+    _, first = await generator.generate_device({"os": "windows"}, any_gpu=True)
+    _, second = await generator.generate_device({"os": "windows"}, any_gpu=True)
+    _, last = await generator.generate_device({"os": "windows"}, any_gpu=True)
+
+    assert first == SAMPLE
+    assert second == different
+    assert last == third
+
+
+def test_apify_generation_uses_the_paired_browser_major(monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    from camoufox.browser_pin import load_pin
+
+    received = {}
+
+    def node(_arguments, **kwargs):
+        received.update(kwargs)
+        return SimpleNamespace(returncode=0, stdout="{}", stderr="")
+
+    monkeypatch.setattr("nodejs_wheel.node", node)
+    apify_generate({"browser": "Firefox", "os": "Windows"})
+
+    pin = load_pin()
+    assert pin is not None
+    assert json.loads(received["input"]) == {
+        "browser": "Firefox",
+        "os": "Windows",
+        "minVersion": int(pin.version.split(".", 1)[0]),
+    }

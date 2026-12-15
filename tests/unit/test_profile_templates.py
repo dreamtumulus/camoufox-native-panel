@@ -194,7 +194,7 @@ async def test_template_allocates_a_different_real_device_for_every_profile(
 async def test_template_retries_a_duplicate_fpgen_draw_instead_of_publishing_it(
     profile_manager, monkeypatch
 ):
-    import fpgen
+    from camoufox_pm.core import apify_fingerprint as fpgen
 
     draws = iter((1920, 1920, 2560))
 

@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from camoufox.ip import valid_ipv4, valid_ipv6
+from camoucore.ip import valid_ipv4, valid_ipv6
 from loguru import logger
 
 from camoufox_pm.config import get_settings

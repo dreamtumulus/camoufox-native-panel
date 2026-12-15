@@ -7,7 +7,8 @@ from unittest.mock import Mock
 
 import maxminddb
 import pytest
-from camoufox import geolocation, multiversion
+from camoucore import geolocation
+from camoufox import multiversion
 
 from camoufox_pm.core import browser_install, bundled_browser
 from tests.support.geoip import (
@@ -35,6 +36,7 @@ def test_frozen_install_provisions_browser_without_replacing_existing_files(tmp_
     cache = tmp_path / "cache"
     monkeypatch.setattr(bundled_browser.sys, "frozen", True, raising=False)
     monkeypatch.setattr(bundled_browser.sys, "_MEIPASS", str(tmp_path / "bundle"), raising=False)
+    monkeypatch.setattr(multiversion.PKGMAN, "install_dir", cache)
     monkeypatch.setattr(multiversion, "INSTALL_DIR", cache)
     monkeypatch.setattr(multiversion, "BROWSERS_DIR", cache / "browsers")
     monkeypatch.setattr(multiversion, "CONFIG_FILE", cache / "config.json")
@@ -57,10 +59,12 @@ def test_source_run_does_not_touch_browser_cache(monkeypatch):
 
 
 def test_explicit_browser_cache_override_is_applied_to_all_camoufox_paths(tmp_path, monkeypatch):
-    from camoufox import geolocation, pkgman
+    from camoucore import geolocation
+    from camoufox import pkgman
 
     monkeypatch.setenv("CPM_CAMOUFOX_CACHE", str(tmp_path / "isolated"))
     bundled_browser.configure_browser_cache()
+    assert pkgman.PKGMAN.install_dir == tmp_path / "isolated"
     assert pkgman.INSTALL_DIR == tmp_path / "isolated"
     assert multiversion.CONFIG_FILE == tmp_path / "isolated" / "config.json"
     assert multiversion.BROWSERS_DIR == tmp_path / "isolated" / "browsers"
@@ -84,6 +88,7 @@ def test_later_starts_skip_the_archive_once_it_has_been_provisioned(tmp_path, mo
     installed = [False]
     monkeypatch.setattr(bundled_browser.sys, "frozen", True, raising=False)
     monkeypatch.setattr(bundled_browser.sys, "_MEIPASS", str(tmp_path / "bundle"), raising=False)
+    monkeypatch.setattr(multiversion.PKGMAN, "install_dir", cache)
     monkeypatch.setattr(multiversion, "INSTALL_DIR", cache)
     monkeypatch.setattr(multiversion, "BROWSERS_DIR", cache / "browsers")
     monkeypatch.setattr(multiversion, "CONFIG_FILE", cache / "config.json")
@@ -129,6 +134,7 @@ def frozen(tmp_path, monkeypatch):
     cache = tmp_path / "cache"
     monkeypatch.setattr(bundled_browser.sys, "frozen", True, raising=False)
     monkeypatch.setattr(bundled_browser.sys, "_MEIPASS", str(tmp_path / "bundle"), raising=False)
+    monkeypatch.setattr(multiversion.PKGMAN, "install_dir", cache)
     monkeypatch.setattr(multiversion, "INSTALL_DIR", cache)
     monkeypatch.setattr(multiversion, "BROWSERS_DIR", cache / "browsers")
     monkeypatch.setattr(multiversion, "CONFIG_FILE", cache / "config.json")
@@ -175,6 +181,52 @@ def frozen(tmp_path, monkeypatch):
 def read(database: Path, field: str):
     with maxminddb.open_database(str(database)) as reader:
         return reader.get("8.8.8.8").get(field)
+
+
+def test_new_installer_upgrades_the_previous_bundled_browser(frozen):
+    stamp = frozen.write_archive(FLAT_SOURCE, FLAT)
+    previous = frozen.cache / "browsers" / "official" / "old-build"
+    previous.mkdir(parents=True)
+    (previous / "version.json").write_text('{"version":"0","build":"old"}')
+    (frozen.cache / "config.json").write_text(
+        json.dumps(
+            {
+                "active_version": "browsers/official/old-build",
+                "channel": "official/stable",
+                "pinned": "0-old",
+            }
+        )
+    )
+    (frozen.cache / ".bundled-runtime").write_text("previous-archive")
+    frozen.installed[0] = True
+
+    bundled_browser.provision_bundled_browser()
+
+    config = json.loads((frozen.cache / "config.json").read_text())
+    assert config["active_version"] == "browsers/official/test-build"
+    assert "pinned" not in config
+    assert "channel" not in config
+    assert (frozen.cache / "browsers" / "official" / "test-build" / "version.json").is_file()
+    assert (previous / "version.json").is_file()
+    assert frozen.marker() == [stamp]
+
+
+def test_new_installer_keeps_a_custom_browser_outside_the_official_channel(frozen):
+    frozen.write_archive(FLAT_SOURCE, FLAT)
+    custom = frozen.cache / "browsers" / "custom" / "chosen-build"
+    custom.mkdir(parents=True)
+    (custom / "version.json").write_text('{"version":"1","build":"chosen"}')
+    (frozen.cache / "config.json").write_text(
+        json.dumps({"active_version": "browsers/custom/chosen-build", "pinned": "1-chosen"})
+    )
+    (frozen.cache / ".bundled-runtime").write_text("previous-archive")
+    frozen.installed[0] = True
+
+    bundled_browser.provision_bundled_browser()
+
+    config = json.loads((frozen.cache / "config.json").read_text())
+    assert config["active_version"] == "browsers/custom/chosen-build"
+    assert config["pinned"] == "1-chosen"
 
 
 def test_location_data_stored_under_the_wrong_source_is_replaced_whole(frozen):

@@ -6,6 +6,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.7] - 2026-12-15
+
+### Changed
+
+- Bundle Camoufox 159.0-beta.47 through Camoufox 0.5.11 on Windows, macOS and Linux. Python 3.11 or newer is now required.
+- Generate synthetic profiles locally with Apify fingerprint-suite 3.0.0, with fresh randomized fingerprints for automatic, manual and template creation.
+- Add a bundled pool of 143 real Windows device samples covering RTX 4050 through RTX 4090 and RTX 5080, including laptop variants, with their full WebGL parameters and source licenses.
+- Follow the proxy exit IP for region, timezone and WebRTC by default.
+
+### Fixed
+
+- Preserve a modern sample's GPU and WebGL parameters during headed launches instead of replacing them with the host computer's card.
+- Avoid repeating the previous GPU across application restarts and reject repeated complete generated fingerprints.
+- Upgrade the previously bundled browser to the new pin and support Camoucore's packaged host-GPU probe entry point.
+
 ## [0.8.6] - 2026-12-07
 
 ### Fixed
@@ -1338,7 +1353,8 @@ First public release after a comprehensive revamp.
   Camoufox owns fingerprint generation for consistency.
 - Committed profile data, leaked proxy credentials, and duplicate/backup files.
 
-[Unreleased]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.6...HEAD
+[Unreleased]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.7...HEAD
+[0.8.7]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.6...v0.8.7
 [0.8.6]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.5...v0.8.6
 [0.8.5]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.4...v0.8.5
 [0.8.4]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.3...v0.8.4

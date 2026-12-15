@@ -187,7 +187,7 @@ export function TemplateEditor({
               setPresetId(value === "" || value === "auto" ? "" : value);
             }}
           >
-            <option value="">{t("fpgen automatic generation")}</option>
+            <option value="">{t("Apify automatic generation")}</option>
             <option value="auto">{t("Real devices · automatically choose unused devices")}</option>
             {presetId && !presets.some((preset) => preset.id === presetId) && (
               <option value={presetId}>{presetId} · {t("Current selection")}</option>

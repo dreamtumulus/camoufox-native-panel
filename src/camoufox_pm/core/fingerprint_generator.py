@@ -1,6 +1,7 @@
-"""Generate Firefox device fingerprints with Scrapfly's Bayesian fpgen model."""
+"""Generate Firefox device fingerprints with Apify's fingerprint-suite."""
 
 import asyncio
+import json
 import random
 from typing import Any
 
@@ -12,14 +13,14 @@ _FPGEN_TO_CAMOUFOX_OS = {value.lower(): key for key, value in _FPGEN_OS.items()}
 
 def generate_fpgen_fingerprint(os_name: str | list[str] | tuple[str, ...] | None = None) -> dict:
     """Draw one complete Firefox fingerprint, optionally constrained by OS."""
-    import fpgen
+    from . import apify_fingerprint, modern_fingerprint
 
     conditions: dict[str, Any] = {"browser": "Firefox"}
     if isinstance(os_name, str):
         conditions["os"] = _FPGEN_OS.get(os_name, os_name)
     elif os_name:
         conditions["os"] = tuple(_FPGEN_OS.get(name, name) for name in os_name)
-    return fpgen.generate(conditions)
+    return modern_fingerprint.apply_modern_device(apify_fingerprint.generate(conditions))
 
 
 def _integer(value: Any) -> int | None:
@@ -27,10 +28,12 @@ def _integer(value: Any) -> int | None:
 
 
 class FingerprintGenerator:
-    """Generate realistic, Camoufox-friendly browser constraints with fpgen."""
+    """Generate realistic, Camoufox-friendly browser constraints with Apify."""
 
     def __init__(self) -> None:
         self._last_gpu: str | None = None
+        self._samples: set[str] = set()
+        self._draw_lock = asyncio.Lock()
         self.language_sets = {
             "us": ["en-US", "en"],
             "uk": ["en-GB", "en"],
@@ -101,17 +104,26 @@ class FingerprintGenerator:
             constraints = constraints.model_dump()
 
         requested = constraints or {}
-        rejected_gpus = set() if any_gpu else {self._last_gpu, avoid_gpu} - {None}
-        for attempt in range(12):
-            fingerprint = await asyncio.to_thread(generate_fpgen_fingerprint, requested.get("os"))
-            gpu = (fingerprint.get("gpu") or {}).get("renderer")
-            if gpu and gpu in rejected_gpus:
-                if attempt + 1 == 12:
-                    raise ValueError("Could not generate a different GPU; retry")
-                continue
-            if gpu and not any_gpu:
-                self._last_gpu = gpu
-            break
+        async with self._draw_lock:
+            rejected_gpus = set() if any_gpu else {self._last_gpu, avoid_gpu} - {None}
+            for attempt in range(12):
+                fingerprint = await asyncio.to_thread(
+                    generate_fpgen_fingerprint, requested.get("os")
+                )
+                encoded = json.dumps(fingerprint, sort_keys=True, separators=(",", ":"))
+                if encoded in self._samples:
+                    if attempt + 1 == 12:
+                        raise ValueError("Could not generate a different fingerprint; retry")
+                    continue
+                gpu = (fingerprint.get("gpu") or {}).get("renderer")
+                if gpu and gpu in rejected_gpus:
+                    if attempt + 1 == 12:
+                        raise ValueError("Could not generate a different GPU; retry")
+                    continue
+                if gpu and not any_gpu:
+                    self._last_gpu = gpu
+                self._samples.add(encoded)
+                break
         navigator = fingerprint.get("navigator") or {}
         screen = fingerprint.get("screen") or {}
         width, height = _integer(screen.get("width")), _integer(screen.get("height"))

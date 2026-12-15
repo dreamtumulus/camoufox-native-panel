@@ -12,9 +12,11 @@ def configure_browser_cache() -> None:
     configured = os.environ.get("CPM_CAMOUFOX_CACHE")
     if not configured:
         return
-    from camoufox import geolocation, multiversion, pkgman
+    from camoucore import geolocation
+    from camoufox import multiversion, pkgman
 
     root = Path(configured).expanduser().resolve()
+    pkgman.PKGMAN.install_dir = root
     pkgman.INSTALL_DIR = root
     multiversion.INSTALL_DIR = root
     multiversion.BROWSERS_DIR = root / "browsers"
@@ -154,6 +156,7 @@ def provision_bundled_browser() -> None:
     except OSError:
         recorded = []
     provisioned = recorded[:1] == [stamp]
+    upgrade_from_bundled = bool(recorded[:1]) and not provisioned
     # An installer whose own location data does not work is not worth reading
     # again while its copy is still in place; a removed copy is put back.
     gave_up = _GEOIP_GAVE_UP in recorded[1:] and (multiversion.INSTALL_DIR / "geoip").is_dir()
@@ -174,9 +177,20 @@ def provision_bundled_browser() -> None:
         if not any(member.name == version_name and member.isfile() for member in members):
             raise RuntimeError("The bundled Camoufox browser is incomplete")
 
-        if not installed_browser()[0]:
-            existing = multiversion.load_config()
-            if not (is_explicit_choice(existing) and existing.get("active_version")):
+        existing = multiversion.load_config()
+        active_name = str(existing.get("active_version") or "")
+        replacing_previous_bundle = (
+            upgrade_from_bundled
+            and active_name.startswith("browsers/official/")
+            and active_name != relative_name
+        )
+        if not installed_browser()[0] or replacing_previous_bundle:
+            explicit_custom = (
+                is_explicit_choice(existing)
+                and bool(existing.get("active_version"))
+                and not replacing_previous_bundle
+            )
+            if not explicit_custom:
                 target = multiversion.INSTALL_DIR / relative
                 if not target.exists():
                     temporary = target.parent / f".{target.name}.installing"
@@ -196,6 +210,8 @@ def provision_bundled_browser() -> None:
                         "The existing Camoufox cache is incomplete; repair it in Settings"
                     )
                 existing["active_version"] = relative_name
+                existing.pop("pinned", None)
+                existing.pop("channel", None)
                 multiversion.save_config(existing)
                 multiversion.COMPAT_FLAG.touch()
 

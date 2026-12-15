@@ -32,7 +32,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import httpcore
 import httpx
-from camoufox.ip import valid_ipv4, valid_ipv6
+from camoucore.ip import valid_ipv4, valid_ipv6
 from loguru import logger
 
 from .models import (
@@ -49,7 +49,7 @@ from .socks_relay import SocksRelay, validate_credentials
 
 # Three of the endpoints Camoufox asks for the exit address, so a check sees the
 # address the browser will. We make the request ourselves rather than calling
-# camoufox.ip.public_ip: that answer is cached for the life of the process, and a
+# camoucore.ip.public_ip: that answer is cached for the life of the process, and a
 # check button has to see the proxy as it is now, not as it was an hour ago.
 #
 # The manager also supplies this verified, uncached answer before proxy launches,
@@ -241,7 +241,7 @@ def locate(ip: str) -> ProxyLocation:
     the remedy is to reinstall it, not to look at the proxy.
     """
     try:
-        from camoufox.geolocation import get_geolocation
+        from camoucore.geolocation import get_geolocation
     except ImportError as exc:  # pragma: no cover - the geoip extra is a hard dependency
         raise LocationUnavailable(str(exc)) from exc
 

@@ -33,7 +33,7 @@ export const OS_NAMES: readonly OsName[] = ['windows', 'macos', 'linux']
 export const SOURCES: readonly FingerprintSource[] = ['fpgen', 'preset']
 export const WEBRTC_MODES: readonly WebRtc[] = ['replace', 'none', 'real', 'forward']
 /** English source texts; the page translates them. */
-export const SOURCE_LABELS: Record<FingerprintSource, string> = { fpgen: 'fpgen automatic generation', preset: 'Real device preset' }
+export const SOURCE_LABELS: Record<FingerprintSource, string> = { fpgen: 'Apify automatic generation', preset: 'Real device preset' }
 export const WEBRTC_LABELS: Record<WebRtc, string> = { replace: 'Replace', none: 'Disable', real: 'Real', forward: 'Forward' }
 
 /** What the last check of a proxy came to. A failed one keeps the address it had. */

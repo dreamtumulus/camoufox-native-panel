@@ -1346,7 +1346,7 @@ function FingerprintSource({ profile }: { profile: Profile }) {
   const label = settings.fingerprint_source === 'preset'
     ? `${t('Real device preset')} · ${settings.fingerprint_preset_id ?? '—'}`
     : settings.fingerprint_source === 'fpgen'
-      ? 'fpgen · Scrapfly'
+      ? 'Apify'
       : t('Automatic (legacy)')
   return (
     <div className="mt-0.5 max-w-[220px] truncate font-mono text-[11px] text-ink-faint" title={profile.fingerprint?.gpu ?? label}>

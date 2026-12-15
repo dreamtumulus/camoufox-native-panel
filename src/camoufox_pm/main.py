@@ -27,6 +27,7 @@ from camoufox_pm.api.routes import (
     account_library,
     auth,
     auto_onboarding,
+    automation,
     cookies,
     extensions,
     groups,
@@ -73,6 +74,7 @@ async def lifespan(app: FastAPI):
     scheduler = None
     sync_task = None
     cache_task = None
+    monitor_task = None
     try:
         with maintenance_gate.operation():
             maintenance_gate.register_manager()
@@ -81,6 +83,12 @@ async def lifespan(app: FastAPI):
             # over whatever password the database happens to hold. This is the
             # server-side recovery path for a forgotten local password.
             await apply_configured_admin(storage_manager, settings)
+            try:
+                from camoufox_pm.automation import config_files
+
+                config_files.ensure_defaults()
+            except Exception as exc:  # noqa: BLE001 - defaults never block startup
+                logger.warning(f"Automation defaults were not written: {exc}")
             data_dir = str(Path(settings.db_path).parent)
             profile_manager = ProfileManager(storage_manager, data_dir)
             await profile_manager.initialize()
@@ -151,6 +159,9 @@ async def lifespan(app: FastAPI):
                     )
 
             cache_task = asyncio.create_task(trim_profile_caches(), name="profile-cache-trim")
+            from camoufox_pm.automation.background import monitor_loop
+
+            monitor_task = asyncio.create_task(monitor_loop(storage_manager), name="platform-monitor")
         logger.info("API ready")
         yield
     finally:
@@ -162,6 +173,10 @@ async def lifespan(app: FastAPI):
                 cache_task.cancel()
                 with suppress(asyncio.CancelledError):
                     await cache_task
+            if monitor_task is not None:
+                monitor_task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await monitor_task
             if sync_task is not None:
                 sync_task.cancel()
                 with suppress(asyncio.CancelledError):
@@ -191,6 +206,12 @@ async def lifespan(app: FastAPI):
                     logger.warning(f"Failed to close browsers on shutdown: {exc}")
                 await profile_manager.release_all_leases()
         finally:
+            try:
+                from camoufox_pm.automation.engine import engine
+
+                engine.stop()
+            except Exception as exc:  # noqa: BLE001
+                logger.warning(f"Automation engine did not stop cleanly: {exc}")
             sync.set_sync_runtime_factory(None)
             sync.set_sync_directory(None)
             await storage_manager.close()
@@ -286,6 +307,13 @@ for _prefix, _in_schema in (("/api/v1", True), ("/api", False)):
         rpa_onboarding.router,
         prefix=_prefix,
         tags=["RPA onboarding"],
+        dependencies=protected,
+        include_in_schema=_in_schema,
+    )
+    app.include_router(
+        automation.router,
+        prefix=_prefix,
+        tags=["Automation"],
         dependencies=protected,
         include_in_schema=_in_schema,
     )

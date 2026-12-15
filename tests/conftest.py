@@ -102,7 +102,8 @@ def _is_loopback(host: str) -> bool:
 def synthetic_fpgen_for_offline_tests(request, monkeypatch):
     if request.node.get_closest_marker("browser") is not None:
         return
-    import fpgen
+    from camoufox_pm.core import apify_fingerprint as fpgen
+    from camoufox_pm.core import modern_fingerprint
 
     calls = 0
 
@@ -120,6 +121,7 @@ def synthetic_fpgen_for_offline_tests(request, monkeypatch):
         }
 
     monkeypatch.setattr(fpgen, "generate", generate)
+    monkeypatch.setattr(modern_fingerprint, "apply_modern_device", lambda sample: sample)
 
 
 @pytest.fixture(autouse=True)
@@ -128,7 +130,7 @@ def synthetic_browser_ipv6(request, monkeypatch):
     if request.node.get_closest_marker("browser") is not None:
         from camoufox import utils
 
-        # 0.5.9 checks public IPv6 even with an explicit synthetic IPv4.
+        # Upstream checks public IPv6 even with an explicit synthetic IPv4.
         # Keep the real GeoIP database and browser policy, with no public probe.
         monkeypatch.setattr(utils, "public_ipv6", lambda: None)
 

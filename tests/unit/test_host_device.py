@@ -57,6 +57,18 @@ def test_the_screen_the_window_and_the_card_are_left_to_this_computer(on):
     assert PIN["screen.width"] == 1920 and PIN["webGl:renderer"] == "Apple M1, or similar"
 
 
+def test_a_modern_sample_can_keep_its_recorded_card(on):
+    on("macos")
+
+    kept = host_device.without_host_values(PIN, "macos", keep_gpu=True)
+
+    assert kept["webGl:renderer"] == PIN["webGl:renderer"]
+    assert kept["webGl:parameters"] == PIN["webGl:parameters"]
+    assert kept["webGl2:supportedExtensions"] == PIN["webGl2:supportedExtensions"]
+    assert "screen.width" not in kept
+    assert [key for key in kept if key.startswith("window.")] == ["window.history.length"]
+
+
 @pytest.mark.parametrize("pinned_os", ["windows", "linux", None])
 def test_a_profile_of_another_system_keeps_its_card(on, pinned_os):
     """A Windows profile cannot claim a Mac's graphics card."""
@@ -424,17 +436,17 @@ def test_a_record_that_cannot_be_read_is_written_afresh(tmp_path, kept):
 
 
 def test_a_display_that_cannot_be_asked_is_no_display(monkeypatch):
-    import camoufox.display
+    import camoucore.display
 
     def broken():
         raise RuntimeError("no monitors")
 
-    monkeypatch.setattr(camoufox.display, "largest_display", broken)
+    monkeypatch.setattr(camoucore.display, "largest_display", broken)
     assert host_device.screen() is None
-    monkeypatch.setattr(camoufox.display, "largest_display", lambda: None)
+    monkeypatch.setattr(camoucore.display, "largest_display", lambda: None)
     assert host_device.screen() is None
     monkeypatch.setattr(
-        camoufox.display, "largest_display", lambda: camoufox.display.DisplaySize(1440, 900)
+        camoucore.display, "largest_display", lambda: camoucore.display.DisplaySize(1440, 900)
     )
     assert host_device.screen() == (1440, 900)
 

@@ -831,10 +831,15 @@ class AccountLibrary:
                 max_touch_points=_whole(navigator.get("maxTouchPoints")),
             )
         for _ in range(_FPGEN_ATTEMPTS):
-            # Whatever card is drawn: two accounts may have the same one, as two
-            # real computers do. What may not repeat is the whole machine, below.
+            # macOS has effectively one card in the catalogue; other systems
+            # avoid the latest profile's card where alternatives exist.
+            allow_same_gpu = options.os == "macos"
             drawn, sample = await self.manager.fingerprint_generator.generate_device(
-                {"os": options.os}, any_gpu=True
+                {"os": options.os},
+                avoid_gpu=None
+                if allow_same_gpu
+                else fingerprint_store.latest_gpu(self.connection),
+                any_gpu=allow_same_gpu,
             )
             # The page is shown this computer's card, not the one drawn: a
             # machine that card cannot belong to is drawn again.

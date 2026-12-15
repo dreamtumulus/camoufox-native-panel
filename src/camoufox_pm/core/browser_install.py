@@ -173,7 +173,7 @@ def _read_path(record: Any, dotted: str) -> Any:
 def _places_an_address(database: Path, paths: dict[str, str], addresses: tuple[str, ...]) -> bool:
     """Whether one address resolves to everything a launch reads from its record."""
     import maxminddb
-    from camoufox.locales import SELECTOR
+    from camoucore.locales import SELECTOR
 
     with maxminddb.open_database(str(database)) as reader:
         for address in addresses:
@@ -206,7 +206,7 @@ def geoip_lookup_works() -> bool:
     """
     global _geoip_check
     try:
-        from camoufox import geolocation
+        from camoucore import geolocation
 
         config = geolocation.load_geoip_config()
         paths = config["paths"]
@@ -237,8 +237,8 @@ def geoip_lookup_works() -> bool:
 def browser_resources_ready() -> bool:
     """The files a normal launch otherwise downloads without a progress UI."""
     try:
-        from camoufox.fpgen_model import is_pinned
-        from camoufox.geolocation import MMDB_DIR, load_geoip_config
+        from camoucore.fpgen_model import is_pinned
+        from camoucore.geolocation import MMDB_DIR, load_geoip_config
 
         config = load_geoip_config()
         return (
@@ -378,8 +378,8 @@ class BrowserInstaller:
             )
 
     def _install(self, github_token: SecretStr | None = None) -> None:
-        from camoufox.fpgen_model import ensure_fpgen_model
-        from camoufox.geolocation import download_mmdb
+        from camoucore.fpgen_model import ensure_fpgen_model
+        from camoucore.geolocation import download_mmdb
         from camoufox.pkgman import CamoufoxFetcher
 
         owner = self

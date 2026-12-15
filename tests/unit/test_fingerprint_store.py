@@ -1,8 +1,8 @@
 """What gets frozen into a profile's identity, and what must stay dynamic."""
 
-import fpgen
 import pytest
 
+from camoufox_pm.core import apify_fingerprint as fpgen
 from camoufox_pm.core import fingerprint_store
 
 
