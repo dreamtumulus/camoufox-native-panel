@@ -24,7 +24,7 @@ async def test_create_and_get_profile(client):
 
 @pytest.mark.asyncio
 async def test_single_creation_retries_a_duplicate_fpgen_draw(client, monkeypatch):
-    from camoufox_pm.core import apify_fingerprint as fpgen
+    import fpgen
 
     draws = iter((1920, 1920, 1920, 2560))
 
@@ -907,7 +907,7 @@ async def test_batch_creation_assigns_one_group_proxy_and_a_unique_fingerprint_p
 
 @pytest.mark.asyncio
 async def test_batch_creation_retries_a_duplicate_fpgen_draw(client, monkeypatch):
-    from camoufox_pm.core import apify_fingerprint as fpgen
+    import fpgen
 
     draws = iter((1920, 1920, 2560))
 

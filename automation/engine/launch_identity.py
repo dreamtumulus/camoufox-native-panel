@@ -612,7 +612,7 @@ def browser_options(name: str, headless: bool = False, exit_info: Optional[dict]
             **CANVAS_PREFS,
         },
     }
-    # 这个身份固定用哪个已装的浏览器版本（identity.json 的 browser_version，比如 official/159.0-beta.47）。
+    # 这个身份固定用哪个已装的浏览器版本（identity.json 的 browser_version，比如 official/159.0-beta.48）。
     # 正常身份没有这一项，用 Camoufox 当前启用的版本。2026-12-01 加的，做对比实验用：升级到 159 之后登录、授权几乎不再弹
     # hCaptcha 选图题，用户要退回 158 实测是不是浏览器版本的原因（scripts/_exp_browser_version.py 给测试身份写这一项）。
     # 只能指到本机已经装着的版本（camoufox list），不会去下载；包会提示「不是配套版本」，照常启动

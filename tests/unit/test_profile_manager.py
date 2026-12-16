@@ -30,31 +30,6 @@ async def pin(profile_manager, profile):
     return profile
 
 
-@pytest.mark.asyncio
-async def test_a_new_profile_avoids_the_latest_gpu_after_a_generator_restart(
-    profile_manager, monkeypatch
-):
-    from camoufox_pm.core import apify_fingerprint as fpgen
-    from camoufox_pm.core.fingerprint_generator import FingerprintGenerator
-
-    source = await profile_manager.create_profile(name="source")
-    original = source.fpgen_sample
-    assert original is not None
-    profile_manager.fingerprint_generator = FingerprintGenerator()
-    draws = iter(
-        (
-            original | {"screen": {"width": 1920, "height": 1080}},
-            original | {"gpu": {"renderer": "Persistent test GPU B"}},
-        )
-    )
-    monkeypatch.setattr(fpgen, "generate", lambda _conditions: next(draws))
-
-    created = await profile_manager.create_profile(name="created")
-
-    assert created.fpgen_sample is not None
-    assert created.fpgen_sample["gpu"]["renderer"] == "Persistent test GPU B"
-
-
 # -- Cloning --------------------------------------------------------------------
 
 
@@ -95,7 +70,7 @@ async def test_a_clone_is_a_different_machine(profile_manager):
 
 @pytest.mark.asyncio
 async def test_cloning_retries_a_duplicate_fpgen_draw(profile_manager, monkeypatch):
-    from camoufox_pm.core import apify_fingerprint as fpgen
+    import fpgen
 
     source = await profile_manager.create_profile(name="source")
     original = source.fpgen_sample
@@ -439,7 +414,7 @@ async def test_rotating_the_fingerprint_drops_the_pinned_machine(profile_manager
 
 @pytest.mark.asyncio
 async def test_rotating_retries_a_duplicate_fpgen_draw(profile_manager, monkeypatch):
-    from camoufox_pm.core import apify_fingerprint as fpgen
+    import fpgen
 
     profile = await profile_manager.create_profile(name="p")
     original = profile.fpgen_sample
@@ -455,7 +430,7 @@ async def test_rotating_retries_a_duplicate_fpgen_draw(profile_manager, monkeypa
 
 @pytest.mark.asyncio
 async def test_rotating_rejects_a_different_sample_with_the_same_gpu(profile_manager, monkeypatch):
-    from camoufox_pm.core import apify_fingerprint as fpgen
+    import fpgen
 
     profile = await pin(profile_manager, await profile_manager.create_profile(name="p"))
     original = profile.fpgen_sample

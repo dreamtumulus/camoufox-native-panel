@@ -112,15 +112,15 @@ def get_settings() -> Settings:
 def desktop_data_dir() -> Path:
     """A stable, writable location; never relative to the app bundle or cwd."""
     if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "Camoufox Profile Manager"
+        return Path.home() / "Library" / "Application Support" / "Camoufox Native Panel"
     if sys.platform == "win32":
         return (
             Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local")))
-            / "Camoufox Profile Manager"
+            / "Camoufox Native Panel"
         )
     return (
         Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local" / "share")))
-        / "camoufox-profile-manager"
+        / "camoufox-native-panel"
     )
 
 

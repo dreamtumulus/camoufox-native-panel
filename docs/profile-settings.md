@@ -2,12 +2,12 @@
 
 A profile's `browser_settings` control how Camoufox launches the browser. For
 synthetic identities the manager draws a complete Firefox fingerprint directly
-from [Apify fingerprint-suite](https://github.com/apify/fingerprint-suite), then
+from [Scrapfly fpgen](https://github.com/scrapfly/fingerprint-generator), then
 Camoufox converts it and applies its coherence checks. The manager does not
 hand-pick a user agent or WebGL renderer, because inconsistent values are easy
 to detect.
 
-This document describes Camoufox **0.5.11 / 159.0-beta.47**. See
+This document describes Camoufox **0.5.11 / Camoucat 0.5.12 / 159.0-beta.48**. See
 [Camoufox compatibility](camoufox-compatibility.md) for the supported pair and
 upgrade procedure. Measurements from older builds are labelled separately.
 

@@ -3,9 +3,9 @@
 SetDateSave on
 !include "MUI2.nsh"
 !include "${UNINSTALL_MANIFEST}"
-Name "赵露思 上号系统"
+Name "Camoufox 原生版"
 OutFile "${OUTPUT}"
-InstallDir "$LOCALAPPDATA\Programs\Camoufox Profile Manager"
+InstallDir "$LOCALAPPDATA\Programs\Camoufox Native Panel"
 RequestExecutionLevel user
 !define MUI_ABORTWARNING
 !define MUI_ICON "${ICON}"
@@ -73,18 +73,15 @@ Section "Install"
     SetOutPath "$INSTDIR"
     File /r "${BUNDLE}\*"
     WriteUninstaller "$INSTDIR\Uninstall.exe"
-    CreateDirectory "$SMPROGRAMS\赵露思 上号系统"
-    CreateShortcut "$SMPROGRAMS\赵露思 上号系统\赵露思 上号系统.lnk" "$INSTDIR\camoufox-pm.exe"
-    CreateShortcut "$SMPROGRAMS\赵露思 上号系统\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
-    Delete "$SMPROGRAMS\Camoufox Profile Manager\Camoufox Profile Manager.lnk"
-    Delete "$SMPROGRAMS\Camoufox Profile Manager\Uninstall.lnk"
-    RMDir "$SMPROGRAMS\Camoufox Profile Manager"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CamoufoxPM" "DisplayName" "赵露思 上号系统"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CamoufoxPM" "UninstallString" '"$INSTDIR\Uninstall.exe"'
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CamoufoxPM" "InstallLocation" "$INSTDIR"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CamoufoxPM" "DisplayIcon" "$INSTDIR\camoufox-pm.exe,0"
-    WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CamoufoxPM" "NoModify" 1
-    WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CamoufoxPM" "NoRepair" 1
+    CreateDirectory "$SMPROGRAMS\Camoufox 原生版"
+    CreateShortcut "$SMPROGRAMS\Camoufox 原生版\Camoufox 原生版.lnk" "$INSTDIR\camoufox-pm.exe"
+    CreateShortcut "$SMPROGRAMS\Camoufox 原生版\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CamoufoxNativePanel" "DisplayName" "Camoufox 原生版"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CamoufoxNativePanel" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CamoufoxNativePanel" "InstallLocation" "$INSTDIR"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CamoufoxNativePanel" "DisplayIcon" "$INSTDIR\camoufox-pm.exe,0"
+    WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CamoufoxNativePanel" "NoModify" 1
+    WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CamoufoxNativePanel" "NoRepair" 1
 SectionEnd
 !macro RemoveOwnedFile PATH
     ClearErrors
@@ -97,14 +94,11 @@ SectionEnd
 Section "Uninstall"
     !insertmacro ValidateBundlePaths "un."
     !insertmacro RemoveBundleFiles
-    Delete "$SMPROGRAMS\赵露思 上号系统\赵露思 上号系统.lnk"
-    Delete "$SMPROGRAMS\赵露思 上号系统\Uninstall.lnk"
-    RMDir "$SMPROGRAMS\赵露思 上号系统"
-    Delete "$SMPROGRAMS\Camoufox Profile Manager\Camoufox Profile Manager.lnk"
-    Delete "$SMPROGRAMS\Camoufox Profile Manager\Uninstall.lnk"
-    RMDir "$SMPROGRAMS\Camoufox Profile Manager"
+    Delete "$SMPROGRAMS\Camoufox 原生版\Camoufox 原生版.lnk"
+    Delete "$SMPROGRAMS\Camoufox 原生版\Uninstall.lnk"
+    RMDir "$SMPROGRAMS\Camoufox 原生版"
     Delete "$INSTDIR\Uninstall.exe"
     RMDir "$INSTDIR"
-    DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CamoufoxPM"
+    DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CamoufoxNativePanel"
     ; Keep profiles, encryption key and backups in the separate user data directory.
 SectionEnd

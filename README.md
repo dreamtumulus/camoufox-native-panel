@@ -34,8 +34,8 @@ from it in January still looks like the same computer in June.
   it; every launch after replays it. Location, timezone and WebRTC stay dynamic
   so they keep following the proxy. See
   [docs/profile-settings.md](docs/profile-settings.md).
-- **Apify fingerprint-suite generation.** Synthetic profiles draw a complete Firefox
-  identity through Apify's Bayesian fingerprint model, then Camoufox applies
+- **Scrapfly fpgen generation.** Synthetic profiles draw a complete Firefox
+  identity directly from the Bayesian fpgen traffic model, then Camoufox applies
   its conversion and coherence checks before the identity is pinned.
 - **Real device fingerprints.** Choose one of the 312 fingerprints Camoufox
   captured from actual machines in the main **Device fingerprint** panel. Every
@@ -319,7 +319,7 @@ src/camoufox_pm/
 │   ├── profile_manager.py   profile lifecycle and browser control
 │   ├── browser_session.py   running browsers
 │   ├── fingerprint_store.py direct fpgen resolution, pinning and real device presets
-│   ├── fingerprint_generator.py  Apify-derived constraints for a new profile
+│   ├── fingerprint_generator.py  fpgen-derived constraints for a new profile
 │   ├── proxy_check.py       where a proxy exits, and whether the profile agrees
 │   ├── scheduler.py         scheduled launches and browser refreshes
 │   ├── profile_archive.py   whole-profile export and import

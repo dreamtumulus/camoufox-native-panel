@@ -8,7 +8,6 @@ left out of that and follow the computer the application is being used on:
 * the window, which opens maximized, with a centred window to go back to;
 * the graphics card, when the profile is of this computer's operating system.
   One of another system cannot claim this computer's card, and keeps its own.
-  A modern real-device sample also keeps its recorded card and WebGL parameters.
 
 Everything else of the pin is used as before: the browser's name and version,
 the processor, the fonts, and what canvas and audio draw with.
@@ -125,7 +124,7 @@ def write_window(
 
 
 def without_host_values(
-    config: dict[str, Any], pinned_os: str | None, own_screen: bool = False, keep_gpu: bool = False
+    config: dict[str, Any], pinned_os: str | None, own_screen: bool = False
 ) -> dict[str, Any]:
     """A pinned configuration without what this computer decides.
 
@@ -133,9 +132,7 @@ def without_host_values(
     graphics card when the pin is of this computer's operating system.
     """
     left_out = (() if own_screen else _SCREEN) + (
-        _GPU
-        if not keep_gpu and pinned_os is not None and pinned_os == host_os()
-        else ()
+        _GPU if pinned_os is not None and pinned_os == host_os() else ()
     )
     return {
         key: value for key, value in config.items() if key in _KEPT or not key.startswith(left_out)
@@ -143,18 +140,15 @@ def without_host_values(
 
 
 def leave_to_this_computer(
-    options: dict[str, Any], pinned_os: str | None, keep_window: bool = False, keep_gpu: bool = False
+    options: dict[str, Any], pinned_os: str | None, keep_window: bool = False
 ) -> None:
     """Have a profile's browser, about to be started with a window, follow this computer.
 
     `options` are the launch options with the pin already in `config`. With
     `keep_window` the caller asked for a window of a size of its own, which is
-    left as asked; the screen follows this computer all the same. `keep_gpu`
-    retains a modern sample's own recorded card and WebGL parameters.
+    left as asked; the screen and the card follow this computer all the same.
     """
-    options["config"] = without_host_values(
-        options.get("config") or {}, pinned_os, keep_gpu=keep_gpu
-    )
+    options["config"] = without_host_values(options.get("config") or {}, pinned_os)
     # Nothing is drawn afresh in place of what was left out: an empty preset
     # leaves the screen and the window to the browser and the window manager.
     options.setdefault("fingerprint_preset", {"screen": {}})

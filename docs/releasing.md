@@ -59,7 +59,7 @@ use, a timezone and coordinates:
 | --- | --- | --- |
 | macOS Apple Silicon | `camoufox-pm-macos-arm64.dmg` | `macos-15` ARM runner |
 | macOS Intel | `camoufox-pm-macos-x86_64.dmg` | `macos-15-intel` runner |
-| Windows x64 | `camoufox-pm-windows-x86_64-setup.exe` | Windows 2022 + NSIS |
+| Windows x64 | `camoufox-native-panel-windows-x86_64-setup.exe` | Windows 2022 + NSIS |
 | Linux x64 | `camoufox-pm-linux-x86_64.deb` and `.tar.gz` | Ubuntu 22.04 + bundled Qt webview |
 
 Each desktop asset has a same-name `.sha256` sidecar, computed after final

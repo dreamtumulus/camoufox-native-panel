@@ -71,7 +71,7 @@ Cloudflare（本仓库 scripts/mail_deploy.py 部署）
    - 冻结运行时：`[app.exe, "--engine-launch", name]`
    - 源码运行时：`[sys.executable, launch_identity.py, name]`
 2. 引擎根目录可写：装包只带 `engine_template/`，首启复制到 `data/automation/<version>/`，之后原地升级代码但保留 config/identities/logs。
-3. Camoufox 浏览器缓存：引擎子进程继承 `CPM_CAMOUFOX_CACHE`，用装包内置浏览器（面板锁 159.0-beta.47，与 App 一致）。
+3. Camoufox 浏览器缓存：引擎子进程继承 `CPM_CAMOUFOX_CACHE`，用装包内置浏览器（面板锁 159.0-beta.48，与 App 一致）。
 4. `tools/global_run.py`、`tools/*` 的 CLI 入口保留，便于排查。
 5. 不改任何 `scripts/*.py` 的流程逻辑；"邮箱列表"通过参数与数据目录（domains.txt / 预先建好的身份）驱动。
 
@@ -115,6 +115,6 @@ Cloudflare（本仓库 scripts/mail_deploy.py 部署）
 | --- | --- |
 | PyInstaller 冻结后子进程/Playwright 驱动 | 单进程只跑引擎 HTTP；浏览器一律子进程；CI 上跑冒烟脚本 |
 | 两套身份存储 | 引擎 identities 为准；App 只读镜像到配置列表（不做双写） |
-| Camoufox 版本漂移 | 引擎与 App 同版本 0.5.11 / 159.0-beta.47，锁死 |
+| Camoufox 版本漂移 | 引擎与 App 同版本 0.5.11 / 159.0-beta.48，锁死 |
 | 真实扣款 | 默认 dry-run 开关；付款步骤日志脱敏；卡库页独立 |
 | 公开仓库泄密 | 切私有后再推 automation 代码 |

@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-16
+
+### Changed
+
+- Create an independent native-fingerprint edition with separate source, installation and data directories.
+- Restore the original Scrapfly fpgen generation and launch pipeline, removing the Apify generator and local GPU sample pool.
+- Upgrade the official runtime to Camoucat 0.5.12 / Camoucore 0.8.3 and Camoufox 159.0-beta.48.
+- Add a native fingerprint panel with OS selection, recent draws and complete sample previews.
+
 ## [0.8.8] - 2026-12-15
 
 ### Changed
@@ -1354,7 +1363,8 @@ First public release after a comprehensive revamp.
   Camoufox owns fingerprint generation for consistency.
 - Committed profile data, leaked proxy credentials, and duplicate/backup files.
 
-[Unreleased]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.8...HEAD
+[Unreleased]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.8...v0.9.0
 [0.8.8]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.6...v0.8.8
 [0.8.6]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.5...v0.8.6
 [0.8.5]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.4...v0.8.5

@@ -10,14 +10,7 @@ from loguru import logger
 
 from camoufox_pm.config import get_settings
 
-from . import (
-    fingerprint_store,
-    host_device,
-    modern_fingerprint,
-    profile_archive,
-    profile_cache,
-    proxy_check,
-)
+from . import fingerprint_store, host_device, profile_archive, profile_cache, proxy_check
 from .browser_session import BrowserSessionManager
 from .database import EmailTaken, StaleWriteError, StorageManager
 from .extension_library import managed_default_exclusions, resolve_profile_addons
@@ -80,7 +73,6 @@ class ProfileManager:
     """Manage browser profiles: CRUD, cloning, export/import, groups."""
 
     def __init__(self, storage_manager: StorageManager, data_dir: str = "data"):
-        modern_fingerprint.install()
         self.storage = storage_manager
         self.sync_queue_event = asyncio.Event()
         self.data_dir = Path(data_dir)
@@ -162,10 +154,7 @@ class ProfileManager:
         use_real_device: bool = False,
     ) -> None:
         if generate_fingerprint:
-            previous_gpu = fingerprint_store.latest_gpu(self.storage.db._connection)
-            fingerprint, sample = await self.fingerprint_generator.generate_device(
-                browser_settings, avoid_gpu=previous_gpu
-            )
+            fingerprint, sample = await self.fingerprint_generator.generate_device(browser_settings)
             profile.browser_settings = fingerprint
             profile.fpgen_sample = sample
 
@@ -1213,9 +1202,6 @@ class ProfileManager:
                         options,
                         fingerprint_store.pinned_os(pinned),
                         keep_window=bool(window_size) or "window" in kwargs,
-                        keep_gpu=modern_fingerprint.is_modern_renderer(
-                            pinned.get("webGl:renderer")
-                        ),
                     )
 
             # A targeted write of the two columns a launch owns, not a whole

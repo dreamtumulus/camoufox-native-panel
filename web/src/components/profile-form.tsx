@@ -667,7 +667,7 @@ export function ProfileForm({ open, profile, groups, onClose, onSaved }: Props) 
 
         <Section
           title={t('Device fingerprint')}
-          hint={t('Choose Apify fingerprint-suite generation or a captured real-device preset. The selected machine stays pinned across launches.')}
+          hint={t('Choose Scrapfly fpgen generation or a captured real-device preset. The selected machine stays pinned across launches.')}
         >
           {isEdit && (
             <div className="col-span-2">
@@ -690,7 +690,7 @@ export function ProfileForm({ open, profile, groups, onClose, onSaved }: Props) 
               value={presetId}
               onChange={(event) => setPresetId(event.target.value)}
             >
-              <option value="">{t('Apify automatic generation')}</option>
+              <option value="">{t('fpgen automatic generation')}</option>
               {presetId && !presetsForOs.some((preset) => preset.id === presetId) && (
                 <option value={presetId}>{presetId} · {t('Current selection')}</option>
               )}
@@ -705,7 +705,7 @@ export function ProfileForm({ open, profile, groups, onClose, onSaved }: Props) 
             <p className="mt-1.5 text-ink-faint">
               {isEdit
                 ? t('Used only when you click Regenerate fingerprint. Saving other changes does not replace the current device.')
-                : t('A preset is a combination captured from a real machine. Automatic mode draws a coherent Firefox identity from the Apify fingerprint model.')}
+                : t('A preset is a combination captured from a real machine. Automatic mode draws a coherent Firefox identity from the fpgen traffic model.')}
             </p>
             {isBatch && <p className="mt-1.5 text-ink-faint">
               {presetId
@@ -1061,7 +1061,7 @@ function PinnedMachine({
       fingerprint.source === 'preset'
         ? t('Real device preset')
         : fingerprint.source === 'fpgen'
-          ? 'Apify fingerprint-suite'
+          ? 'fpgen (Scrapfly)'
           : null,
     ],
     [t('Device preset'), fingerprint.preset_id],

@@ -20,36 +20,36 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-# Fixed assets from the release paired with camoufox 0.5.11.
+# Fixed assets from the release paired with camoucat 0.5.12.
 RELEASE_REPOSITORY = "daijro/camoucat"
-RELEASE_TAG = "v159.0-beta.47"
+RELEASE_TAG = "v159.0-beta.48"
 RELEASE_BASE = f"https://github.com/{RELEASE_REPOSITORY}/releases/download/{RELEASE_TAG}"
 
 # Digests published by the release API, with the corresponding asset sizes.
 BROWSER_ASSETS = {
     "lin.arm64": (
-        "634f6943d4992cff6f92075cf3518b47535c9fa051d177619ac930ce95abe44d",
-        1305573208,
+        "c3e1fb4aa9106180140fdda723c061e6f193aee0ad8a07e5f27000ede421955a",
+        1331711768,
     ),
     "lin.x86_64": (
-        "f359e01ce62354b83a8a6f78c44eebd01ccb563a95186c1babe84260453a0940",
-        1313077463,
+        "712e6b1c7485e040ac12b37444730c59623b79276260b99bb7c77295ac6d170b",
+        1339237509,
     ),
     "mac.arm64": (
-        "97a1df3e03d45fa9f5d4210dbaecdc3b5e2db0316e0444af483978a94c7ee39b",
-        1303273847,
+        "262d445e35e62294f8dbd83c7f9fc61df8c388440620f84d38c2041c14162047",
+        1329434980,
     ),
     "mac.x86_64": (
-        "c45c980b4a9afd31c2f79ed01529aad0510b902eb6fe3b3476cc1f62d16d1ce0",
-        1311316760,
+        "260cca12992c34b5db464dfa4ee7b52a54dd304a1b97cf223250444b78d22042",
+        1337476384,
     ),
     "win.i686": (
-        "b7c1563462b883683428e80cb205a8ed37e317ac8173f519c65b4f4bf79ba446",
-        1310965893,
+        "90d035268ad1193029a21b429408bfed741032b3f2c72efe82b058a0e4c3a2d3",
+        1337130067,
     ),
     "win.x86_64": (
-        "11aa92ad4febae5d8bfcc0675d129684e72b93db8fbb65f1d9b8a2e754765604",
-        1328086239,
+        "680adb4fe1f55bfd558a37fe7066ec9f1fa399f618b48e8c0387a24e59661e03",
+        1354248940,
     ),
 }
 

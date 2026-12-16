@@ -45,6 +45,18 @@ def make_orphan(root, name: str = "deadbeef", size: int = 4096):
 
 
 @pytest.mark.asyncio
+async def test_native_fingerprint_preview_uses_fpgen_without_saving_a_profile(client):
+    response = await client.post("/api/v1/fingerprints/generate", json={"os": "windows"})
+
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["browser_settings"]["fingerprint_source"] == "fpgen"
+    assert data["sample"]["browser"] == "Firefox"
+    assert data["sample"]["os"] == "Windows"
+    assert (await client.get("/api/v1/system/status")).json()["total_profiles"] == 0
+
+
+@pytest.mark.asyncio
 async def test_status_reports_what_is_there(client):
     await client.post("/api/profiles", json={"name": "one"})
     await client.post("/api/profiles", json={"name": "two"})

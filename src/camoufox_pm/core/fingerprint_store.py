@@ -187,7 +187,7 @@ def resolve(
 ) -> dict[str, Any]:
     """Resolve a full fpgen or real-device fingerprint for these constraints.
 
-    Synthetic identities are drawn explicitly from Apify's fingerprint-suite here,
+    Synthetic identities are drawn explicitly from Scrapfly's fpgen model here,
     then passed to Camoufox for conversion and coherence checks. With a ``preset``
     the captured real device is used instead.
 
@@ -229,18 +229,12 @@ def resolve(
             config.setdefault("navigator.hardwareConcurrency", cores)
             constraints["config"] = config
 
-    modern_config = None
     try:
         if preset is None:
             from .fingerprint_generator import generate_fpgen_fingerprint
 
             if fpgen_fingerprint is not None:
-                modern_config = fpgen_fingerprint.get("_modern_config")
-                constraints["fingerprint"] = {
-                    key: value
-                    for key, value in fpgen_fingerprint.items()
-                    if not key.startswith("_modern_")
-                }
+                constraints["fingerprint"] = fpgen_fingerprint
                 _use_recorded_fpgen_gpu(constraints, fpgen_fingerprint)
             elif "fingerprint" not in constraints:
                 constraints["fingerprint"] = generate_fpgen_fingerprint(constraints.get("os"))
@@ -261,8 +255,6 @@ def resolve(
         if [number for number, _ in chunks] != list(range(1, len(chunks) + 1)) or not chunks:
             raise ValueError("The resolved fingerprint configuration is incomplete")
         config = json.loads("".join(value for _, value in chunks))
-        if modern_config is not None:
-            config.update(modern_config)
     except Exception as exc:  # noqa: BLE001 - never block a launch over this
         logger.warning(f"Could not resolve a fingerprint to pin: {exc}")
         return {}
@@ -352,22 +344,6 @@ def backfill_identity_allocations(connection: Any) -> None:
                 "INSERT OR IGNORE INTO profile_fingerprint_allocations(identity_key,profile_id) VALUES(?,?)",
                 (key, row["id"]),
             )
-
-
-def latest_gpu(connection: Any) -> str | None:
-    """Return the most recently created profile's GPU for cross-restart variation."""
-    rows = connection.execute(
-        "SELECT fpgen_sample,fingerprint FROM profiles "
-        "ORDER BY created_at DESC,rowid DESC LIMIT 20"
-    )
-    for sample_text, pin_text in rows:
-        sample = json.loads(sample_text) if sample_text else None
-        pin = json.loads(pin_text) if pin_text else None
-        gpu = (sample or {}).get("gpu") or {}
-        renderer = gpu.get("renderer") or (pin or {}).get("webGl:renderer")
-        if isinstance(renderer, str) and renderer:
-            return renderer
-    return None
 
 
 def used_preset_ids(connection: Any) -> set[str]:

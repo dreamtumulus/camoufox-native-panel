@@ -293,7 +293,7 @@ function SectionRows({
               <div className="mt-0.5 break-all font-mono text-[11px] text-ink-faint">
                 {account.options.source === 'preset'
                   ? `${t(SOURCE_LABELS.preset)} · ${account.presetId?.split(':').pop() ?? ''}`
-                  : 'Apify'}
+                  : 'fpgen'}
               </div>
             </td>
             <td className="hidden whitespace-nowrap py-2.5 pr-4 text-ink-dim md:table-cell">{formatLastUsed(account.addedAt, locale)}</td>

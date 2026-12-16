@@ -15,13 +15,7 @@ uv sync --extra dev --extra chrome-migration
 uv run camoufox fetch
 ```
 
-The Apify fingerprint generator and its model are bundled with the Python package.
-To update or rebuild that bundle, run:
-
-```bash
-npm ci --prefix fingerprint-suite
-npm run build --prefix fingerprint-suite
-```
+The original Scrapfly fpgen generator uses the verified model pinned by the official Camoufox runtime. Desktop builds package that model so generation does not depend on a model download at first launch.
 
 The frontend is a Next.js app in `web/`. It needs Node.js 20.19+ — ESLint 10's
 floor; building the bundle alone works from 20.9:

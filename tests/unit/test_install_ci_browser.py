@@ -25,17 +25,17 @@ def setup(monkeypatch):
 
     installer = Mock()
     installer.status.return_value = browser_install.BrowserStatus(
-        installed=True, state="ready", version="159.0-beta.47"
+        installed=True, state="ready", version="159.0-beta.48"
     )
     monkeypatch.setattr(browser_install, "BrowserInstaller", lambda: installer)
-    monkeypatch.setattr(browser_pin, "load_pin", lambda: SimpleNamespace(spec="159.0-beta.47"))
+    monkeypatch.setattr(browser_pin, "load_pin", lambda: SimpleNamespace(spec="159.0-beta.48"))
     return installer
 
 
 def test_helper_checks_readiness_after_manager_install(setup, capsys):
     assert helper.main() == 0
     assert [call[0] for call in setup.mock_calls] == ["_run", "status"]
-    assert "159.0-beta.47" in capsys.readouterr().out
+    assert "159.0-beta.48" in capsys.readouterr().out
 
 
 def test_sensitive_exception_fails_ci_without_logging_token(setup, capsys):

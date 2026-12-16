@@ -762,6 +762,37 @@ export interface DevicePreset {
   user_agent?: string | null
 }
 
+export interface FingerprintSample {
+  browser: string
+  os: string
+  navigator?: {
+    userAgent?: string
+    platform?: string
+    hardwareConcurrency?: number
+    deviceMemory?: number
+    languages?: string[]
+  }
+  screen?: { width?: number; height?: number }
+  gpu?: { vendor?: string; renderer?: string }
+  fonts?: string[]
+  [key: string]: unknown
+}
+
+export interface FingerprintPreview {
+  browser_settings: BrowserSettings
+  sample: FingerprintSample
+}
+
+export const fingerprintAPI = {
+  async generate(os: string): Promise<FingerprintPreview> {
+    const body = await request<{ data: FingerprintPreview }>(`${API_PREFIX}/fingerprints/generate`, {
+      method: 'POST',
+      body: JSON.stringify({ os }),
+    })
+    return body.data
+  },
+}
+
 export const presetsAPI = {
   async list(os?: string): Promise<DevicePreset[]> {
     const body = await request<{ data: { presets: DevicePreset[] } }>(

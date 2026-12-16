@@ -1,6 +1,6 @@
 """System-level API models."""
 
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -135,6 +135,16 @@ class RpaAuthentikPasswordRequest(BaseModel):
 
 class RpaAuthentikPasswordData(BaseModel):
     saved: bool
+
+
+class FingerprintGenerateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    os: Literal["windows", "macos", "linux"] = "windows"
+
+
+class FingerprintPreviewData(BaseModel):
+    browser_settings: dict[str, Any]
+    sample: dict[str, Any]
 
 
 class DevicePreset(BaseModel):

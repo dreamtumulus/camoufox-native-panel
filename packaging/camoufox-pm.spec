@@ -11,7 +11,6 @@ from importlib.metadata import version
 from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_all, collect_submodules, copy_metadata
-from nodejs_wheel.executable import ROOT_DIR as NODEJS_ROOT
 from camoucore.fpgen_model import PIN, PINNED_MTIME, STAMP, ensure_fpgen_model, fpgen_data_dir, is_pinned
 
 # Install and verify the upstream-pinned model before collect_all imports fpgen.
@@ -50,14 +49,6 @@ version_hook = Path(ROOT) / "build" / "camoufox_pm_version_hook.py"
 write_runtime_version_hook(version_hook, version("camoufox-profile-manager"))
 
 datas = [(os.path.join(ROOT, "src", "camoufox_pm", "webui"), "camoufox_pm/webui")]
-datas += [(os.path.join(ROOT, "src", "camoufox_pm", "fingerprint_suite"), "camoufox_pm/fingerprint_suite")]
-for _modern_resource in (
-    "modern_fingerprints.json",
-    "modern_fingerprints.NOTICE.txt",
-    "modern_fingerprints.GPL-3.0.txt",
-    "modern_fingerprints.PolyForm-Noncommercial-1.0.0.txt",
-):
-    datas += [(os.path.join(ROOT, "src", "camoufox_pm", _modern_resource), "camoufox_pm")]
 datas += [(os.path.join(ROOT, "build", "camoufox-runtime.tar.gz"), ".")]
 # The Claude automation engine is a plain directory of Python files: it is
 # copied into the data directory at first run and imported from there, so it
@@ -71,11 +62,7 @@ datas += copy_metadata("playwright")
 # Explicitly retain the verified stamp, including when data collectors omit
 # hidden files. Its bytes must be present before macOS signs the bundle.
 datas += [(str(fpgen_data_dir() / STAMP), "fpgen/data")]
-_node_executable = os.path.join(
-    NODEJS_ROOT, "node.exe" if sys.platform == "win32" else os.path.join("bin", "node")
-)
-_node_destination = "nodejs_wheel" if sys.platform == "win32" else "nodejs_wheel/bin"
-binaries = [(_node_executable, _node_destination)]
+binaries = []
 hiddenimports = collect_submodules("uvicorn")
 hiddenimports += collect_submodules("keyring.backends")
 # The automation engine ships as data and imports these at runtime, so the

@@ -412,7 +412,7 @@ def test_install_does_not_write_through_a_linked_cache(tmp_path, monkeypatch, li
         browsers.symlink_to(outside, target_is_directory=True)
     monkeypatch.setattr(multiversion, "BROWSERS_DIR", browsers)
     monkeypatch.setattr(multiversion, "get_repo_name", lambda _: "official")
-    target = browsers / "official" / "159.0-beta.47-abcd1234"
+    target = browsers / "official" / "159.0-beta.48-abcd1234"
     target.mkdir(parents=True)
     protected = target / "must-survive.txt"
     protected.write_text("outside cache")

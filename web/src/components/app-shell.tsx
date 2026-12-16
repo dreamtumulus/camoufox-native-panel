@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BookUser, CalendarClock, ChevronDown, ChevronRight, Copy, Layers, LayoutDashboard, LogOut, Mail, Network, Puzzle, RefreshCw, Settings, Shield, SlidersHorizontal, Trash2, Users, UsersRound, Workflow } from 'lucide-react'
+import { BookUser, CalendarClock, ChevronDown, ChevronRight, Copy, Fingerprint, Layers, LayoutDashboard, LogOut, Mail, Network, Puzzle, RefreshCw, Settings, Shield, SlidersHorizontal, Trash2, Users, UsersRound, Workflow } from 'lucide-react'
 
 import { useI18n } from '@/components/i18n-provider'
 import { LanguageSelector } from '@/components/language-selector'
@@ -45,6 +45,7 @@ const NAV_GROUPS = [
     key: 'profiles',
     title: '浏览器配置',
     items: [
+      { href: '/fingerprints/', label: '原生指纹', icon: Fingerprint },
       { href: '/', label: 'Profiles', icon: Users },
       { href: '/groups/', label: 'Groups', icon: Layers },
       { href: '/proxies/', label: 'Proxy library', icon: Network },
@@ -201,7 +202,7 @@ function Wordmark() {
         <rect x="3" y="6.8" width="10" height="2.4" rx="1.2" fill="var(--color-signal)" opacity="0.62" />
         <rect x="5.5" y="11.1" width="5" height="2.4" rx="1.2" fill="var(--color-signal)" opacity="0.32" />
       </svg>
-      <span className="text-[13px] font-semibold tracking-tight">赵露思 上号系统</span>
+      <span className="text-[13px] font-semibold tracking-tight">Camoufox 原生版</span>
     </>
   )
 }
