@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-16
+
+### Fixed
+
+- Generate identities exclusively through Camoufox's complete `launch_options` pipeline; never inject a manager-generated raw fpgen sample.
+- Store the fully resolved native configuration at creation and replay exactly that configuration in the browser and fingerprint panel.
+- Use the official Firefox major-version argument so generated user agents report standard `Firefox/159.0`, not `Firefox/159.0.0`.
+- Apply the same native generation path to cloning, rotation, templates and the account library.
+
 ## [0.9.0] - 2026-12-16
 
 ### Changed
@@ -1363,7 +1372,8 @@ First public release after a comprehensive revamp.
   Camoufox owns fingerprint generation for consistency.
 - Committed profile data, leaked proxy credentials, and duplicate/backup files.
 
-[Unreleased]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.8...v0.9.0
 [0.8.8]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.6...v0.8.8
 [0.8.6]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.5...v0.8.6

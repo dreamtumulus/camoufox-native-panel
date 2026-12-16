@@ -2,7 +2,7 @@
 
 Templates save reusable browser settings, notes, tags and extension snapshots. Create one in **Templates**, or choose **Save as template** from a stopped profile's row menu. Profiles protected by another instance's lease cannot be used as a source.
 
-Templates do not contain cookies, browsing history, saved logins, proxy configuration, passwords or pinned fingerprints. **Create profile** gives each result a new ID, a new data directory and no proxy. Its hardware fingerprint is generated independently on its first launch. Editing or deleting a template does not change existing profiles.
+Templates do not contain cookies, browsing history, saved logins, proxy configuration, passwords or pinned fingerprints. **Create profile** gives each result a new ID, a new data directory and no proxy. Its hardware fingerprint is generated independently through Camoufox at creation. Editing or deleting a template does not change existing profiles.
 
 **Create batch** adds numbered naming and explicit saved-proxy selection for up
 to 100 fresh profiles. Review the server-validated preview before creating them;

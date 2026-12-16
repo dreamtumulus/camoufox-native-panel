@@ -588,7 +588,7 @@ class AccountLibraryUI(DesktopUI):
         )
         # The group the list was on is filled in.
         expect(self.page.get_by_label("Group", exact=True)).to_have_value(US)
-        self.assertEqual(self.options(), ["Windows", "fpgen automatic generation", "en-US, en", "Replace"])
+        self.assertEqual(self.options(), ["Windows", "Camoufox native generation", "en-US, en", "Replace"])
         expect(self.page.locator("#al-timezone")).to_have_attribute("placeholder", "Follows the proxy")
         expect_options(self.page.locator("#al-webrtc"), ["Replace", "Disable", "Real", "Forward"])
         expect(self.page.get_by_test_id("accounts-check")).to_be_disabled()
@@ -654,7 +654,7 @@ class AccountLibraryUI(DesktopUI):
         self.assertEqual(self.options(), ["macOS", "Real device preset", "ja-JP, ja", "Disable"])
         self.shot("5-existing-group")
         self.fill(group=f"{JAPAN}2")
-        self.assertEqual(self.options(), ["Windows", "fpgen automatic generation", "en-US, en", "Replace"])
+        self.assertEqual(self.options(), ["Windows", "Camoufox native generation", "en-US, en", "Replace"])
         expect(self.page.get_by_test_id("accounts-check")).to_be_disabled()
         # An option changed by hand stays when the name is changed to a new one.
         self.fill(group=JAPAN)

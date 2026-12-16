@@ -1,7 +1,6 @@
 """What a browser takes from the computer it runs on, whichever profile it runs for.
 
-A profile's fingerprint is pinned at its first launch and replayed on every
-later one, so that the profile is the same machine each time. Three things are
+A profile's fingerprint is pinned at creation and replayed on every later one, so that the profile is the same machine each time. Three things are
 left out of that and follow the computer the application is being used on:
 
 * the screen, which a page then sees as this computer's own, at its scaling;

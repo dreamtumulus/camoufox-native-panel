@@ -497,21 +497,16 @@ def test_resolve_never_pins_an_incomplete_chunked_identity(monkeypatch, env):
     assert fingerprint_store.resolve({}) == {}
 
 
-def test_resolve_draws_firefox_from_fpgen_and_passes_it_to_camoufox(monkeypatch):
+def test_resolve_lets_camoufox_generate_from_constraints(monkeypatch):
     import json
 
     from camoufox import utils
 
-    sample = {"browser": "Firefox", "os": "MacOS", "navigator": {"hardwareConcurrency": 12}}
-    conditions = []
-
-    def generate(received):
-        conditions.append(received)
-        return sample
-
     def resolve_options(**options):
-        assert options["fingerprint"] is sample
-        assert options["config"]["navigator.hardwareConcurrency"] == 12
+        assert "fingerprint" not in options
+        assert "webgl_config" not in options
+        assert options["os"] == "macos"
+        assert options["ff_version"] == "159"
         config = {
             "navigator.platform": "MacIntel",
             "navigator.hardwareConcurrency": 12,
@@ -519,16 +514,16 @@ def test_resolve_draws_firefox_from_fpgen_and_passes_it_to_camoufox(monkeypatch)
         }
         return {"env": {"CAMOU_CONFIG_1": json.dumps(config)}}
 
-    monkeypatch.setattr(fpgen, "generate", generate)
     monkeypatch.setattr(utils, "launch_options", resolve_options)
 
-    pinned = fingerprint_store.resolve({"os": "macos"})
+    pinned = fingerprint_store.resolve(
+        {"os": "macos"}, fpgen_fingerprint={"legacy": "raw sample"}
+    )
 
-    assert conditions == [{"browser": "Firefox", "os": "MacOS"}]
     assert pinned["navigator.platform"] == "MacIntel"
 
 
-def test_resolve_does_not_replace_a_caller_supplied_fpgen_sample(monkeypatch):
+def test_resolve_discards_a_legacy_caller_supplied_sample(monkeypatch):
     import json
 
     from camoufox import utils
@@ -536,68 +531,15 @@ def test_resolve_does_not_replace_a_caller_supplied_fpgen_sample(monkeypatch):
     sample = {"browser": "Firefox", "os": "Windows", "navigator": {}}
 
     def resolve_options(**options):
-        assert options["fingerprint"] is sample
+        assert "fingerprint" not in options
         return {"env": {"CAMOU_CONFIG_1": json.dumps({"screen.width": 1920})}}
 
     monkeypatch.setattr(utils, "launch_options", resolve_options)
-    monkeypatch.setattr(
-        fpgen,
-        "generate",
-        lambda _conditions: pytest.fail("a supplied sample must not be regenerated"),
-    )
 
     assert fingerprint_store.resolve({"fingerprint": sample})["screen.width"] == 1920
 
 
-def test_resolve_preserves_a_recorded_fpgen_gpu_through_native_webgl_config(monkeypatch):
-    import json
-
-    from camoufox import utils
-
-    pair = (
-        "Google Inc. (NVIDIA)",
-        "ANGLE (NVIDIA, NVIDIA GeForce GTX 980 Direct3D11 vs_5_0 ps_5_0), or similar",
-    )
-    sample = {
-        "browser": "Firefox",
-        "os": "Windows",
-        "navigator": {},
-        "gpu": {"vendor": pair[0], "renderer": pair[1]},
-    }
-
-    def resolve_options(**options):
-        assert options["os"] == "windows"
-        assert options["webgl_config"] == pair
-        config = {"webGl:vendor": pair[0], "webGl:renderer": pair[1]}
-        return {"env": {"CAMOU_CONFIG_1": json.dumps(config)}}
-
-    monkeypatch.setattr(utils, "launch_options", resolve_options)
-    pinned = fingerprint_store.resolve({}, fpgen_fingerprint=sample)
-
-    assert pinned["webGl:renderer"] == pair[1]
-
-
-def test_resolve_does_not_force_an_unrecorded_gpu(monkeypatch):
-    import json
-
-    from camoufox import utils
-
-    sample = {
-        "browser": "Firefox",
-        "os": "Windows",
-        "navigator": {},
-        "gpu": {"vendor": "fake", "renderer": "not a recorded device"},
-    }
-
-    def resolve_options(**options):
-        assert "webgl_config" not in options
-        return {"env": {"CAMOU_CONFIG_1": json.dumps({"screen.width": 1920})}}
-
-    monkeypatch.setattr(utils, "launch_options", resolve_options)
-    assert fingerprint_store.resolve({}, fpgen_fingerprint=sample)["screen.width"] == 1920
-
-
-def test_explicit_cpu_override_beats_the_fpgen_sample(monkeypatch):
+def test_explicit_cpu_override_is_retained(monkeypatch):
     import json
 
     from camoufox import utils

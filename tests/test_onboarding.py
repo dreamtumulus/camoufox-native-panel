@@ -184,7 +184,7 @@ async def test_onboarding_allows_operators_but_not_viewers(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_claude_team_windows_receive_independent_fpgen_samples(profile_manager, monkeypatch):
+async def test_claude_team_windows_receive_independent_native_configs(profile_manager, monkeypatch):
     from camoufox_pm.api.routes import onboarding
 
     class Remote:
@@ -220,4 +220,5 @@ async def test_claude_team_windows_receive_independent_fpgen_samples(profile_man
     two = await profile_manager.get_profile(second["profile_id"])
     assert one.browser_settings.fingerprint_source == "fpgen"
     assert two.browser_settings.fingerprint_source == "fpgen"
-    assert one.fpgen_sample != two.fpgen_sample
+    assert one.fingerprint != two.fingerprint
+    assert one.fpgen_sample is None and two.fpgen_sample is None

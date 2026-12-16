@@ -5,8 +5,8 @@ for a privacy tool, but it is the opposite of what a profile manager needs: an
 account opened from a machine with 12 cores and an NVIDIA GPU should not come
 back tomorrow with 32 cores and an AMD GPU.
 
-So the first launch resolves the fingerprint once, and it is stored and replayed
-from then on. Camoufox fills a config key only when it is absent (``set_into`` /
+So creation resolves the fingerprint once, and it is stored and replayed from
+then on. Legacy profiles without a pin resolve it on their next launch. Camoufox fills a config key only when it is absent (``set_into`` /
 ``merge_into``), so a stored value always wins over a freshly generated one.
 
 Not everything is frozen. A profile's hardware is an identity and must never
@@ -164,32 +164,16 @@ def _fill_app_version(pin: dict[str, Any]) -> None:
         pin["navigator.appVersion"] = derived
 
 
-def _use_recorded_fpgen_gpu(constraints: dict[str, Any], sample: dict[str, Any]) -> None:
-    """Keep a supported fpgen GPU through Camoufox's own recorded-device resolver."""
-    gpu = sample.get("gpu") or {}
-    vendor, renderer = gpu.get("vendor"), gpu.get("renderer")
-    target_os = {"windows": "win", "macos": "mac", "linux": "lin"}.get(
-        str(sample.get("os", "")).lower()
-    )
-    if not vendor or not renderer or target_os is None:
-        return
-    from camoufox.webgl import firefox_gpus
-
-    if (vendor, renderer) in firefox_gpus(target_os):
-        constraints.setdefault("os", str(sample["os"]).lower())
-        constraints.setdefault("webgl_config", (vendor, renderer))
-
-
 def resolve(
     launch_options: dict[str, Any],
     preset: dict[str, Any] | None = None,
     fpgen_fingerprint: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Resolve a full fpgen or real-device fingerprint for these constraints.
+    """Resolve a native Camoufox or real-device fingerprint for these constraints.
 
-    Synthetic identities are drawn explicitly from Scrapfly's fpgen model here,
-    then passed to Camoufox for conversion and coherence checks. With a ``preset``
-    the captured real device is used instead.
+    Synthetic identities are generated entirely by Camoufox's ``launch_options``;
+    no caller-produced fingerprint is injected. With a ``preset`` the captured
+    real device is used instead.
 
     Returns the frozen subset, or an empty dict if Camoufox cannot resolve one
     (it is not installed, or its internals moved). An empty result is not fatal:
@@ -209,6 +193,8 @@ def resolve(
         if key not in ("user_data_dir", "persistent_context", "proxy")
     }
     constraints["headless"] = True
+    if isinstance(constraints.get("config"), dict):
+        constraints["config"] = dict(constraints["config"])
     # Resolve the machine offline. Only hardware is frozen — freeze() deliberately
     # leaves timezone, coordinates and WebRTC out, and those follow the proxy at
     # launch. Leaving geoip on made pinning reach the internet *through the proxy*
@@ -216,6 +202,12 @@ def resolve(
     # whenever the proxy was unreachable, which has nothing to do with its screen
     # or its GPU.
     constraints["geoip"] = False
+    from camoufox.browser_pin import load_pin
+
+    browser_pin = load_pin()
+    if browser_pin is not None:
+        constraints.setdefault("ff_version", browser_pin.version.split(".", 1)[0])
+        constraints.setdefault("i_know_what_im_doing", True)
     if preset is not None:
         constraints["fingerprint_preset"] = preset
         # The selected device is the identity, not a suggestion to regenerate
@@ -231,18 +223,9 @@ def resolve(
 
     try:
         if preset is None:
-            from .fingerprint_generator import generate_fpgen_fingerprint
-
-            if fpgen_fingerprint is not None:
-                constraints["fingerprint"] = fpgen_fingerprint
-                _use_recorded_fpgen_gpu(constraints, fpgen_fingerprint)
-            elif "fingerprint" not in constraints:
-                constraints["fingerprint"] = generate_fpgen_fingerprint(constraints.get("os"))
-            cores = constraints["fingerprint"].get("navigator", {}).get("hardwareConcurrency")
-            if type(cores) is int and cores > 0:
-                config = dict(constraints.get("config") or {})
-                config.setdefault("navigator.hardwareConcurrency", cores)
-                constraints["config"] = config
+            # No caller-supplied fingerprint: Camoufox owns generation from the
+            # OS/display constraints through conversion and coherence repair.
+            constraints.pop("fingerprint", None)
         resolved = camoufox_launch_options(**constraints)
         # Windows limits each chunk to 2047 characters; fonts and WebGL data
         # commonly span several chunks. Reassemble the entire config in numeric
@@ -261,7 +244,7 @@ def resolve(
 
     frozen = freeze(config)
     _fill_app_version(frozen)
-    source = "real-device preset" if preset is not None else "fpgen"
+    source = "real-device preset" if preset is not None else "Camoufox native"
     logger.info(f"Pinned a {source} fingerprint with {len(frozen)} properties")
     return frozen
 

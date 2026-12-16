@@ -144,7 +144,7 @@ class FingerprintGenerateRequest(BaseModel):
 
 class FingerprintPreviewData(BaseModel):
     browser_settings: dict[str, Any]
-    sample: dict[str, Any]
+    config: dict[str, Any]
 
 
 class DevicePreset(BaseModel):

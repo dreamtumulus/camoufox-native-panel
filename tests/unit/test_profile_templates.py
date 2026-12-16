@@ -1,7 +1,6 @@
 """Fresh identity and reusable extension snapshots, without account secrets."""
 
 import json
-from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -9,6 +8,7 @@ import pytest
 from camoufox_pm.core.database import StaleWriteError
 from camoufox_pm.core.extension_library import ExtensionLibrary, resolve_profile_addons
 from camoufox_pm.core.leases import ProfileLocked
+from camoufox_pm.core.models import BrowserSettings
 from camoufox_pm.core.profile_templates import ProfileTemplates
 from tests.unit.test_extension_library import xpi
 
@@ -39,7 +39,7 @@ async def test_template_profiles_fresh_identity_and_snapshots_survive_library_de
     first = await templates.create_profile(template["id"], 0, "first")
     second = await templates.create_profile(template["id"], 0, "second")
     assert first.id != second.id and first.storage_path != second.storage_path
-    assert first.proxy is None and first.fingerprint is None and first.last_used is None
+    assert first.proxy is None and first.fingerprint is not None and first.last_used is None
     assert first.browser_settings.os == "linux" and first.tags == ["work"]
     assert not Path(first.storage_path, "cookies.sqlite").exists()
     assert resolve_profile_addons(first, Path(first.storage_path))
@@ -117,22 +117,23 @@ async def test_template_profile_is_never_published_half_prepared(
 
 
 @pytest.mark.asyncio
-async def test_template_draws_an_independent_fpgen_sample_for_every_profile(profile_manager):
+async def test_template_draws_an_independent_native_config_for_every_profile(profile_manager):
     templates = ProfileTemplates(profile_manager)
     template = await templates.create("Generated", {"os": "windows"})
 
     first = await templates.create_profile(template["id"], 0, "first")
     second = await templates.create_profile(template["id"], 0, "second")
 
-    assert first.fpgen_sample != second.fpgen_sample
+    assert first.fingerprint != second.fingerprint
     assert first.browser_settings.screen == (
-        f"{first.fpgen_sample['screen']['width']}x{first.fpgen_sample['screen']['height']}"
+        f"{first.fingerprint['screen.width']}x{first.fingerprint['screen.height']}"
     )
     assert (
         first.browser_settings.hardware_concurrency
-        == (first.fpgen_sample["navigator"]["hardwareConcurrency"])
+        == first.fingerprint["navigator.hardwareConcurrency"]
     )
-    assert first.fingerprint is None and second.fingerprint is None
+    assert first.fingerprint is not None and second.fingerprint is not None
+    assert first.fpgen_sample is None and second.fpgen_sample is None
     assert first.browser_settings.fingerprint_source == "fpgen"
     assert second.browser_settings.fingerprint_source == "fpgen"
     assert first.browser_settings.fingerprint_preset_id is None
@@ -191,32 +192,24 @@ async def test_template_allocates_a_different_real_device_for_every_profile(
 
 
 @pytest.mark.asyncio
-async def test_template_retries_a_duplicate_fpgen_draw_instead_of_publishing_it(
+async def test_template_retries_a_duplicate_native_draw_instead_of_publishing_it(
     profile_manager, monkeypatch
 ):
-    import fpgen
-
-    draws = iter((1920, 1920, 2560))
-
-    def generate(_conditions):
-        width = next(draws)
-        return {
-            "browser": "Firefox",
-            "os": "Windows",
-            "navigator": {"hardwareConcurrency": 8, "deviceMemory": 8},
-            "screen": {"width": width, "height": 1080},
-        }
-
-    monkeypatch.setattr(fpgen, "generate", generate)
     templates = ProfileTemplates(profile_manager)
     template = await templates.create("Generated", {"os": "windows"})
-
     first = await templates.create_profile(template["id"], 0, "first")
-    await profile_manager.storage.set_launch_pin(
-        first.id, {"navigator.hardwareConcurrency": 8}, datetime.now(timezone.utc)
-    )
+    original = first.fingerprint
+    draws = iter((original, {**original, "screen.width": 2560}))
+
+    async def draw(*_args, **_kwargs):
+        pin = next(draws)
+        return BrowserSettings(
+            os="windows", screen=f"{pin['screen.width']}x1080", fingerprint_source="fpgen"
+        ), pin
+
+    monkeypatch.setattr(profile_manager.fingerprint_generator, "generate_device", draw)
     second = await templates.create_profile(template["id"], 0, "second")
 
-    assert first.fpgen_sample["screen"]["width"] == 1920
-    assert second.fpgen_sample["screen"]["width"] == 2560
+    assert first.fingerprint["screen.width"] == 1920
+    assert second.fingerprint["screen.width"] == 2560
     assert len(await profile_manager.storage.list_profiles()) == 2

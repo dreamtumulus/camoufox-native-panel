@@ -1,9 +1,10 @@
 # Profile settings
 
 A profile's `browser_settings` control how Camoufox launches the browser. For
-synthetic identities the manager draws a complete Firefox fingerprint directly
-from [Scrapfly fpgen](https://github.com/scrapfly/fingerprint-generator), then
-Camoufox converts it and applies its coherence checks. The manager does not
+synthetic identities the manager passes high-level constraints to Camoufox's
+complete ``launch_options`` pipeline. Camoufox generates the fingerprint and
+applies all conversion and coherence checks. The manager stores only the final
+configuration and does not inject a raw fpgen sample. The manager does not
 hand-pick a user agent or WebGL renderer, because inconsistent values are easy
 to detect.
 
@@ -66,12 +67,9 @@ but a profile manager needs the opposite: an account opened from a machine with
 one. Without pinning, the same profile is measurably different hardware each
 session — verified, and guarded by `tests/browser/test_fingerprint_stability.py`.
 
-So the **first launch resolves the fingerprint once and stores it** on the
-profile (the `fingerprint` column). The raw fpgen draw is held internally until
-then (`fpgen_sample`), so the editable CPU/screen values and the complete identity
-come from the same draw rather than two independent samples; it is cleared after
-a successful pin and is never exposed by the profile API. Every later launch
-replays the pin. Camoufox fills a config key only when it is absent, so a stored
+So **creation resolves the fingerprint once and stores it** on the profile (the
+`fingerprint` column). The editable CPU/screen values and the complete identity
+come from the same Camoufox resolution. Every later launch replays the pin. Camoufox fills a config key only when it is absent, so a stored
 value always wins over a freshly generated one, and the profile's own overrides
 still win over both.
 
@@ -126,8 +124,8 @@ does not establish that the current engine consumes it, or that native canvas
 pixels are identical on every host.
 
 *Regenerate fingerprint* uses the source selected in the main **Device fingerprint**
-panel. With fpgen it clears the pin so the next launch assigns new hardware; with
-a real-device preset it pins that device immediately. The current source, preset
+panel. Camoufox native generation resolves and stores a new configuration
+immediately; a real-device preset also pins that device immediately. The current source, preset
 id and pinned values are shown in the profile list and edit form.
 
 ### Keeping a pin from going stale

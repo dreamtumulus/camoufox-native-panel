@@ -23,29 +23,17 @@ async def test_create_and_get_profile(client):
 
 
 @pytest.mark.asyncio
-async def test_single_creation_retries_a_duplicate_fpgen_draw(client, monkeypatch):
-    import fpgen
-
-    draws = iter((1920, 1920, 1920, 2560))
-
-    def generate(_conditions):
-        return {
-            "browser": "Firefox",
-            "os": "Windows",
-            "navigator": {"hardwareConcurrency": 8, "deviceMemory": 8},
-            "screen": {"width": next(draws), "height": 1080},
-        }
-
-    monkeypatch.setattr(fpgen, "generate", generate)
+async def test_single_creation_assigns_independent_native_configs(client):
     first = await client.post("/api/profiles", json={"name": "first"})
     second = await client.post("/api/profiles", json={"name": "second"})
 
     assert first.status_code == 201
     assert second.status_code == 201
     assert first.json()["browser_settings"]["screen"] == "1920x1080"
-    assert second.json()["browser_settings"]["screen"] == "2560x1080"
+    assert second.json()["browser_settings"]["screen"] == "1921x1080"
     stored = await get_profile_manager().storage.list_profiles()
-    assert len(stored) == 2 and stored[0].fpgen_sample != stored[1].fpgen_sample
+    assert len(stored) == 2 and stored[0].fingerprint != stored[1].fingerprint
+    assert all(profile.fpgen_sample is None for profile in stored)
 
 
 @pytest.mark.asyncio
@@ -644,6 +632,7 @@ async def test_reconciling_a_profile_that_already_agrees_is_refused(client):
 @pytest.mark.asyncio
 async def test_reconciling_needs_a_pin_and_a_profile(client):
     created = await client.post("/api/profiles", json={"name": "unpinned"})
+    await get_profile_manager().storage.set_launch_pin(created.json()["id"], None, datetime.now())
     unpinned = await client.post(
         f"/api/profiles/{created.json()['id']}/reconcile-os", json={"keep_machine": True}
     )
@@ -719,6 +708,7 @@ async def test_clear_geography_needs_at_least_one_profile(client):
 async def test_refresh_browser_version_needs_a_pin_first(client):
     """Refreshing an unpinned profile would silently invent a machine."""
     created = await client.post("/api/profiles", json={"name": "unpinned"})
+    await get_profile_manager().storage.set_launch_pin(created.json()["id"], None, datetime.now())
     response = await client.post(f"/api/profiles/{created.json()['id']}/refresh-browser")
     assert response.status_code == 400
     assert "launch it once" in response.json()["detail"]
@@ -731,14 +721,14 @@ async def test_refresh_browser_version_on_a_missing_profile_is_404(client):
 
 
 @pytest.mark.asyncio
-async def test_fingerprint_is_absent_until_the_first_launch(client):
-    """A profile has no pinned machine until it is opened for the first time."""
+async def test_native_fingerprint_is_available_at_creation(client):
     created = await client.post("/api/profiles", json={"name": "unlaunched"})
-    assert created.json()["fingerprint"] is None
+    assert created.json()["fingerprint"]["user_agent"]
+    assert created.json()["fingerprint"]["browser_major"] == 159
 
 
 @pytest.mark.asyncio
-async def test_regenerating_drops_the_pinned_machine(client):
+async def test_regenerating_replaces_the_pinned_machine(client):
     """Otherwise the profile would keep its old hardware forever."""
     from camoufox_pm.api.dependencies import get_profile_manager
 
@@ -757,7 +747,7 @@ async def test_regenerating_drops_the_pinned_machine(client):
 
     reset = await client.post(f"/api/profiles/{profile_id}/reset-fingerprint")
     assert reset.status_code == 200
-    assert reset.json()["fingerprint"] is None
+    assert reset.json()["fingerprint"]["user_agent"] != "pinned"
     assert reset.json()["browser_settings"]["fingerprint_source"] == "fpgen"
     assert reset.json()["browser_settings"]["fingerprint_preset_id"] is None
 
@@ -902,34 +892,21 @@ async def test_batch_creation_assigns_one_group_proxy_and_a_unique_fingerprint_p
     ]
     assert len({profile["browser_settings"]["screen"] for profile in profiles}) == 2
     stored = await get_profile_manager().storage.list_profiles()
-    assert len(stored) == 2 and stored[0].fpgen_sample != stored[1].fpgen_sample
+    assert len(stored) == 2 and stored[0].fingerprint != stored[1].fingerprint
 
 
 @pytest.mark.asyncio
-async def test_batch_creation_retries_a_duplicate_fpgen_draw(client, monkeypatch):
-    import fpgen
-
-    draws = iter((1920, 1920, 2560))
-
-    def generate(_conditions):
-        return {
-            "browser": "Firefox",
-            "os": "Windows",
-            "navigator": {"hardwareConcurrency": 8, "deviceMemory": 8},
-            "screen": {"width": next(draws), "height": 1080},
-        }
-
-    monkeypatch.setattr(fpgen, "generate", generate)
+async def test_batch_creation_assigns_independent_native_configs(client):
     response = await client.post("/api/v1/profiles/batch", json={"names": ["One", "Two"]})
 
     assert response.status_code == 200, response.text
     items = response.json()["data"]["items"]
     assert [item["profile"]["browser_settings"]["screen"] for item in items] == [
         "1920x1080",
-        "2560x1080",
+        "1921x1080",
     ]
     stored = await get_profile_manager().storage.list_profiles()
-    assert len(stored) == 2 and stored[0].fpgen_sample != stored[1].fpgen_sample
+    assert len(stored) == 2 and stored[0].fingerprint != stored[1].fingerprint
 
 
 @pytest.mark.asyncio

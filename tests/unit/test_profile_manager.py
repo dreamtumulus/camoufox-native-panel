@@ -6,12 +6,14 @@ manager that touch the filesystem or a profile's identity.
 
 import json
 import shutil
+from datetime import datetime
 from pathlib import Path
 
 import pytest
 
 from camoufox_pm.core import fingerprint_store, host_device
 from camoufox_pm.core import profile_manager as pm_module
+from camoufox_pm.core.models import BrowserSettings
 
 PINNED = {
     "navigator.userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0",
@@ -64,22 +66,27 @@ async def test_a_clone_is_a_different_machine(profile_manager):
     clone = await profile_manager.clone_profile(source.id, "copy")
 
     assert clone is not None
-    assert clone.fingerprint is None
+    assert clone.fingerprint is not None and clone.fingerprint != PINNED
     assert (await profile_manager.get_profile(source.id)).fingerprint == PINNED
 
 
 @pytest.mark.asyncio
-async def test_cloning_retries_a_duplicate_fpgen_draw(profile_manager, monkeypatch):
-    import fpgen
-
+async def test_cloning_retries_a_duplicate_native_draw(profile_manager, monkeypatch):
     source = await profile_manager.create_profile(name="source")
-    original = source.fpgen_sample
-    draws = iter((original, original | {"screen": {"width": 2560, "height": 1080}}))
-    monkeypatch.setattr(fpgen, "generate", lambda _conditions: next(draws))
+    original = source.fingerprint
+    draws = iter((original, {**original, "screen.width": 2560}))
+
+    async def draw(*_args, **_kwargs):
+        pin = next(draws)
+        return BrowserSettings(
+            os="windows", screen=f"{pin['screen.width']}x1080", fingerprint_source="fpgen"
+        ), pin
+
+    monkeypatch.setattr(profile_manager.fingerprint_generator, "generate_device", draw)
     clone = await profile_manager.clone_profile(source.id, "copy")
 
     assert clone is not None
-    assert clone.fpgen_sample != original
+    assert clone.fingerprint != original
     assert clone.browser_settings.screen == "2560x1080"
 
 
@@ -368,8 +375,7 @@ async def test_the_profiles_own_settings_still_beat_the_pin(profile_manager, lau
 
 
 @pytest.mark.asyncio
-async def test_the_first_launch_pins_the_machine_it_resolved(profile_manager, monkeypatch):
-    resolved = {"navigator.platform": "Win32", "screen.width": 1920}
+async def test_launch_reuses_the_native_machine_resolved_at_creation(profile_manager, monkeypatch):
     received = {}
 
     async def fake_launch(profile_id, options, on_exit=None):
@@ -377,21 +383,21 @@ async def test_the_first_launch_pins_the_machine_it_resolved(profile_manager, mo
         return type("S", (), {"process_id": None})()
 
     def fake_resolve(options, preset=None, fpgen_fingerprint=None):
-        received["sample"] = fpgen_fingerprint
-        return resolved
+        received["called"] = True
+        return {"screen.width": 1920}
 
     monkeypatch.setattr(profile_manager.browser_sessions, "launch", fake_launch)
     monkeypatch.setattr(pm_module.fingerprint_store, "resolve", fake_resolve)
     profile = await profile_manager.create_profile(name="p")
-    sample = profile.fpgen_sample
-    assert sample is not None
-    assert (await profile_manager.get_profile(profile.id)).fpgen_sample == sample
+    pin = profile.fingerprint
+    assert pin is not None
+    assert (await profile_manager.get_profile(profile.id)).fingerprint == pin
 
     await profile_manager.launch_browser(profile.id)
 
     stored = await profile_manager.get_profile(profile.id)
-    assert received["sample"] == sample
-    assert stored.fingerprint == resolved
+    assert "called" not in received
+    assert stored.fingerprint == pin
     assert stored.fpgen_sample is None
     assert stored.last_used is not None
 
@@ -404,55 +410,51 @@ async def test_closing_a_browser_that_is_not_running_says_so(profile_manager):
 
 
 @pytest.mark.asyncio
-async def test_rotating_the_fingerprint_drops_the_pinned_machine(profile_manager):
+async def test_rotating_the_fingerprint_replaces_the_pinned_machine(profile_manager):
     profile = await pin(profile_manager, await profile_manager.create_profile(name="p"))
 
     rotated = await profile_manager.rotate_profile_fingerprint(profile.id)
 
-    assert rotated is not None and rotated.fingerprint is None
+    assert rotated is not None and rotated.fingerprint not in (None, PINNED)
 
 
 @pytest.mark.asyncio
-async def test_rotating_retries_a_duplicate_fpgen_draw(profile_manager, monkeypatch):
-    import fpgen
-
+async def test_rotating_retries_a_duplicate_native_draw(profile_manager, monkeypatch):
     profile = await profile_manager.create_profile(name="p")
-    original = profile.fpgen_sample
-    draws = iter((original, original | {"screen": {"width": 2560, "height": 1080}}))
-    monkeypatch.setattr(fpgen, "generate", lambda _conditions: next(draws))
+    original = profile.fingerprint
+    draws = iter((original, {**original, "screen.width": 2560}))
+
+    async def draw(*_args, **_kwargs):
+        pin = next(draws)
+        return BrowserSettings(
+            os="windows", screen=f"{pin['screen.width']}x1080", fingerprint_source="fpgen"
+        ), pin
+
+    monkeypatch.setattr(profile_manager.fingerprint_generator, "generate_device", draw)
 
     rotated = await profile_manager.rotate_profile_fingerprint(profile.id)
 
     assert rotated is not None
-    assert rotated.fpgen_sample != original
+    assert rotated.fingerprint != original
     assert rotated.browser_settings.screen == "2560x1080"
 
 
 @pytest.mark.asyncio
-async def test_rotating_rejects_a_different_sample_with_the_same_gpu(profile_manager, monkeypatch):
-    import fpgen
-
+async def test_rotating_stores_the_new_native_gpu(profile_manager):
     profile = await pin(profile_manager, await profile_manager.create_profile(name="p"))
-    original = profile.fpgen_sample
-    draws = iter(
-        (
-            original | {"gpu": {"renderer": PINNED["webGl:renderer"]}},
-            original | {"gpu": {"renderer": "AMD Radeon RX 6800"}},
-        )
-    )
-    monkeypatch.setattr(fpgen, "generate", lambda _conditions: next(draws))
 
     rotated = await profile_manager.rotate_profile_fingerprint(profile.id)
 
     assert rotated is not None
-    assert rotated.fpgen_sample["gpu"]["renderer"] == "AMD Radeon RX 6800"
-    assert rotated.fpgen_sample["os"] == "Windows"
+    assert rotated.fingerprint["webGl:renderer"] == "GPU B"
+    assert rotated.fpgen_sample is None
     assert rotated.browser_settings.os == "windows"
 
 
 @pytest.mark.asyncio
 async def test_refreshing_a_browser_version_without_a_pin_says_to_launch_first(profile_manager):
     profile = await profile_manager.create_profile(name="p")
+    await profile_manager.storage.set_launch_pin(profile.id, None, datetime.now())
 
     with pytest.raises(ValueError, match="no pinned machine"):
         await profile_manager.refresh_browser_version(profile.id)

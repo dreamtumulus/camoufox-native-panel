@@ -50,7 +50,7 @@ async def test_upload_assign_template_fresh_profile_and_delete_keep_snapshots(cl
     profile = first.json()["data"]
     assert (
         profile["proxy_config"] is None
-        and profile["fingerprint"] is None
+        and profile["fingerprint"] is not None
         and profile["tags"] == ["work"]
     )
     assert (await client.get(f"/api/v1/profiles/{profile['id']}/extensions")).json()["data"][

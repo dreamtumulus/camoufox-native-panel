@@ -262,6 +262,8 @@ async def test_refresh_browser_records_the_failure_when_there_is_no_pin(
 ):
     """Without a pinned machine there is nothing to refresh; the run says so."""
     profile = await profile_manager.create_profile(name="unpinned")
+    profile.fingerprint = None
+    await profile_manager.storage.update_profile(profile)
     schedule = make_schedule(
         profile.id,
         action="refresh_browser",

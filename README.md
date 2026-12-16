@@ -30,16 +30,16 @@ from it in January still looks like the same computer in June.
 
 - **A profile is the same machine every launch.** Camoufox generates a fresh
   fingerprint on every start, which is right for a privacy tool and wrong for a
-  long-lived account. The first launch resolves the fingerprint once and stores
-  it; every launch after replays it. Location, timezone and WebRTC stay dynamic
+  long-lived account. Creation resolves the fingerprint once and stores it;
+  every launch after replays it. Location, timezone and WebRTC stay dynamic
   so they keep following the proxy. See
   [docs/profile-settings.md](docs/profile-settings.md).
-- **Scrapfly fpgen generation.** Synthetic profiles draw a complete Firefox
-  identity directly from the Bayesian fpgen traffic model, then Camoufox applies
-  its conversion and coherence checks before the identity is pinned.
+- **Camoufox native generation.** Synthetic profiles pass only high-level
+  constraints to Camoufox's complete launch pipeline, which generates and checks
+  the identity before the final configuration is pinned.
 - **Real device fingerprints.** Choose one of the 312 fingerprints Camoufox
   captured from actual machines in the main **Device fingerprint** panel. Every
-  profile row and edit form shows whether it uses fpgen or a real-device preset,
+  profile row and edit form shows whether it uses Camoufox native generation or a real-device preset,
   including the preset id; regeneration can switch sources deliberately.
 - **Profiles and groups** — create, edit, clone, delete, search, filter, bulk
   actions, and grouping by client or purpose. A clone gets its own machine by
@@ -318,8 +318,8 @@ src/camoufox_pm/
 │   ├── database.py          SQLite storage and migrations
 │   ├── profile_manager.py   profile lifecycle and browser control
 │   ├── browser_session.py   running browsers
-│   ├── fingerprint_store.py direct fpgen resolution, pinning and real device presets
-│   ├── fingerprint_generator.py  fpgen-derived constraints for a new profile
+│   ├── fingerprint_store.py Camoufox native resolution, pinning and real device presets
+│   ├── fingerprint_generator.py  Camoufox native identity resolution
 │   ├── proxy_check.py       where a proxy exits, and whether the profile agrees
 │   ├── scheduler.py         scheduled launches and browser refreshes
 │   ├── profile_archive.py   whole-profile export and import

@@ -87,11 +87,25 @@ class Devices:
     def resolve(self, launch_options, preset=None, fpgen_fingerprint=None):
         if not self.resolvable:
             return {}
-        navigator = (preset or fpgen_fingerprint)["navigator"]
+        if preset is not None:
+            source = preset
+            platform = "MacIntel"
+        else:
+            source = fingerprint_generator.generate_fpgen_fingerprint(launch_options.get("os"))
+            platform = {"Windows": "Win32", "MacOS": "MacIntel", "Linux": "Linux x86_64"}[source["os"]]
+        navigator = source["navigator"]
+        screen = source.get("screen") or {}
+        gpu = source.get("gpu") or {}
         return {
-            "navigator.userAgent": "Mozilla/5.0 (X; rv:158.0) Gecko/20100101 Firefox/158.0",
-            "navigator.platform": "MacIntel" if preset else "Win32",
+            "navigator.userAgent": "Mozilla/5.0 (X; rv:159.0) Gecko/20100101 Firefox/159.0",
+            "navigator.platform": platform,
             "navigator.hardwareConcurrency": navigator["hardwareConcurrency"],
+            "navigator.deviceMemory": navigator.get("deviceMemory"),
+            "navigator.maxTouchPoints": navigator.get("maxTouchPoints"),
+            "screen.width": screen.get("width"),
+            "screen.height": screen.get("height"),
+            "webGl:renderer": gpu.get("renderer"),
+            "canvas:seed": source.get("audio"),
             "fonts": ["Arial", "Menlo", "Times"],
             "locale": launch_options["locale"],
         }
@@ -113,7 +127,7 @@ def devices(monkeypatch):
     monkeypatch.setattr(fingerprint_store, "can_resolve", lambda: True)
     monkeypatch.setattr(fingerprint_store, "resolve", devices.resolve)
     monkeypatch.setattr(fingerprint_store, "_presets", lambda: devices.presets)
-    monkeypatch.setattr(fingerprint_generator, "generate_fpgen_fingerprint", devices.draw)
+    monkeypatch.setattr(fingerprint_generator, "generate_fpgen_fingerprint", devices.draw, raising=False)
     return devices
 
 
@@ -266,7 +280,7 @@ async def test_a_submission_is_checked_previewed_and_added(library, network, tmp
         "timezone": "",
         "webrtc": "replace",
     }
-    assert (first["cores"], first["memory_gb"], first["browser_major"]) == (4, 8, 158)
+    assert (first["cores"], first["memory_gb"], first["browser_major"]) == (4, 8, 159)
     assert first["preset_id"] is None
     # Every account has a folder for its browser data, under the library's own.
     for account in listed:
@@ -304,12 +318,13 @@ async def test_everything_generated_is_in_the_row_and_no_other_table_is_touched(
     assert row["data_dir"] == f"{FOLDER}/account_{row['id']}"
     # The whole machine is resolved when the account is added, not at a first launch.
     pin = json.loads(row["fingerprint"])
-    assert pin["navigator.platform"] == "Win32" and pin["locale"] == "ja-JP,ja"
-    assert json.loads(row["fpgen_sample"])["gpu"] == {"renderer": "GPU 1"}
-    assert row["identity_key"].startswith("sample:") and row["fingerprint_preset_id"] is None
-    assert (row["browser_major"], row["platform"], row["font_count"]) == (158, "Win32", 3)
+    assert pin["navigator.platform"] == "Win32"
+    assert row["fpgen_sample"] is None
+    assert pin["webGl:renderer"] == "GPU 1"
+    assert row["identity_key"].startswith("pin:") and row["fingerprint_preset_id"] is None
+    assert (row["browser_major"], row["platform"], row["font_count"]) == (159, "Win32", 3)
     assert (row["hardware_concurrency"], row["device_memory"], row["max_touch_points"]) == (4, 8, 0)
-    assert row["user_agent"].endswith("Firefox/158.0")
+    assert row["user_agent"].endswith("Firefox/159.0")
     assert (row["exit_ip"], row["country"], row["proxy_timezone"], row["latency_ms"]) == (
         "192.0.2.31",
         "US",
@@ -688,9 +703,9 @@ async def test_generated_accounts_may_have_the_same_card(library, monkeypatch):
 
     assert [email["state"] for email in done["emails"]] == ["added"] * 6
     assert [email["state"] for email in again["emails"]] == ["added"]
-    rows = database().execute("SELECT identity_key, fpgen_sample FROM account_library").fetchall()
+    rows = database().execute("SELECT identity_key, fingerprint FROM account_library").fetchall()
     assert len({row[0] for row in rows}) == 7
-    assert {json.loads(row[1])["gpu"]["renderer"] for row in rows} == {"Apple M1, or similar"}
+    assert {json.loads(row[1])["webGl:renderer"] for row in rows} == {"Apple M1, or similar"}
     # Nothing was drawn to be thrown away for its card.
     assert drawn == 7
 
@@ -730,10 +745,10 @@ async def test_a_generated_machine_that_cannot_have_this_computers_card_is_drawn
     assert [email["state"] for email in done["emails"]] == ["added", "added"]
     samples = [
         json.loads(row[0])
-        for row in database().execute("SELECT fpgen_sample FROM account_library ORDER BY seq")
+        for row in database().execute("SELECT fingerprint FROM account_library ORDER BY seq")
     ]
     assert [
-        (s["navigator"]["hardwareConcurrency"], s["screen"]["width"], s["screen"]["height"])
+        (s["navigator.hardwareConcurrency"], s["screen.width"], s["screen.height"])
         for s in samples
     ] == [(8, 1440, 900), (12, 1920, 1080)]
     assert drawn == 4

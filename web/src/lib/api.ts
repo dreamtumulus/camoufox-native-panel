@@ -762,25 +762,9 @@ export interface DevicePreset {
   user_agent?: string | null
 }
 
-export interface FingerprintSample {
-  browser: string
-  os: string
-  navigator?: {
-    userAgent?: string
-    platform?: string
-    hardwareConcurrency?: number
-    deviceMemory?: number
-    languages?: string[]
-  }
-  screen?: { width?: number; height?: number }
-  gpu?: { vendor?: string; renderer?: string }
-  fonts?: string[]
-  [key: string]: unknown
-}
-
 export interface FingerprintPreview {
   browser_settings: BrowserSettings
-  sample: FingerprintSample
+  config: Record<string, unknown>
 }
 
 export const fingerprintAPI = {

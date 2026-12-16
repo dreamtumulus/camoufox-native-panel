@@ -11,9 +11,13 @@ const OS_OPTIONS = [
   { value: 'linux', label: 'Linux' },
 ]
 
-function screenOf(preview: FingerprintPreview | null) {
-  const screen = preview?.sample.screen
-  return screen?.width && screen?.height ? `${screen.width} × ${screen.height}` : '—'
+function valueOf(preview: FingerprintPreview | null, key: string) {
+  const value = preview?.config[key]
+  return typeof value === 'string' || typeof value === 'number' ? value : null
+}
+
+function screenOf(preview: FingerprintPreview) {
+  return preview.browser_settings.screen?.replace('x', ' × ') || '—'
 }
 
 export default function FingerprintsPage() {
@@ -40,9 +44,6 @@ export default function FingerprintsPage() {
     }
   }
 
-  const sample = preview?.sample
-  const navigator = sample?.navigator
-
   return (
     <>
       <header className="sticky top-0 z-20 flex h-[52px] items-center gap-3 border-b border-line bg-canvas/85 px-5 backdrop-blur">
@@ -52,9 +53,9 @@ export default function FingerprintsPage() {
 
       <main className="mx-auto flex max-w-[1100px] flex-col gap-5 px-5 py-6">
         <section className="rounded-lg border border-line bg-surface p-5">
-          <h2 className="text-[16px] font-semibold">原版随机生成</h2>
+          <h2 className="text-[16px] font-semibold">Camoufox 完整生成流程</h2>
           <p className="mt-1 text-[12px] leading-5 text-ink-dim">
-            使用官方 Camoufox 运行时搭配的 fpgen 模型。每次点击都会重新抽取，沿用原项目的生成、转换和一致性校验机制；同系统配置的显卡在启动时跟随本机。
+            只传入操作系统等约束，由 Camoufox launch_options 自己生成并修正指纹。这里展示浏览器实际保存和重放的最终配置。
           </p>
           <div className="mt-4 flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1.5 text-[12px] text-ink-dim">
@@ -71,21 +72,21 @@ export default function FingerprintsPage() {
           {error && <p role="alert" className="mt-3 text-[12px] text-danger">{error}</p>}
         </section>
 
-        {preview && sample && (
+        {preview && (
           <section className="rounded-lg border border-line bg-surface p-5">
             <div className="grid gap-4 md:grid-cols-2">
-              <Field label="浏览器 User-Agent" value={navigator?.userAgent} wide />
-              <Field label="操作系统" value={sample.os} />
-              <Field label="平台" value={navigator?.platform} />
-              <Field label="显卡厂商" value={sample.gpu?.vendor} />
-              <Field label="显卡型号" value={sample.gpu?.renderer} />
+              <Field label="浏览器 User-Agent" value={valueOf(preview, 'navigator.userAgent')} wide />
+              <Field label="操作系统" value={preview.browser_settings.os} />
+              <Field label="平台" value={valueOf(preview, 'navigator.platform')} />
+              <Field label="显卡厂商" value={valueOf(preview, 'webGl:vendor')} />
+              <Field label="显卡型号" value={valueOf(preview, 'webGl:renderer')} />
               <Field label="屏幕" value={screenOf(preview)} />
-              <Field label="CPU 线程" value={navigator?.hardwareConcurrency} />
-              <Field label="设备内存" value={navigator?.deviceMemory ? `${navigator.deviceMemory} GB` : null} />
-              <Field label="语言" value={navigator?.languages?.join(', ')} />
+              <Field label="CPU 线程" value={valueOf(preview, 'navigator.hardwareConcurrency')} />
+              <Field label="设备内存" value={valueOf(preview, 'navigator.deviceMemory')} />
+              <Field label="语言" value={preview.browser_settings.languages?.join(', ')} />
             </div>
             <details className="mt-5">
-              <summary className="cursor-pointer text-[12px] text-ink-dim">查看完整原始样本</summary>
+              <summary className="cursor-pointer text-[12px] text-ink-dim">查看完整最终配置</summary>
               <pre className="mt-3 max-h-[440px] overflow-auto rounded-md border border-line bg-canvas p-3 text-[11px] leading-5 text-ink-dim">{JSON.stringify(preview, null, 2)}</pre>
             </details>
           </section>
@@ -103,9 +104,9 @@ export default function FingerprintsPage() {
                   {history.map(item => (
                     <tr key={item.id} className="border-t border-line align-top">
                       <td className="py-2 pr-3 font-mono">#{item.id}</td>
-                      <td className="py-2 pr-3">{item.preview.sample.os}</td>
-                      <td className="max-w-[520px] break-all py-2 pr-3 font-mono text-ink-dim">{item.preview.sample.gpu?.renderer ?? '—'}</td>
-                      <td className="whitespace-nowrap py-2 text-ink-dim">{screenOf(item.preview)} / {item.preview.sample.navigator?.hardwareConcurrency ?? '—'}</td>
+                      <td className="py-2 pr-3">{item.preview.browser_settings.os}</td>
+                      <td className="max-w-[520px] break-all py-2 pr-3 font-mono text-ink-dim">{valueOf(item.preview, 'webGl:renderer') ?? '—'}</td>
+                      <td className="whitespace-nowrap py-2 text-ink-dim">{screenOf(item.preview)} / {valueOf(item.preview, 'navigator.hardwareConcurrency') ?? '—'}</td>
                     </tr>
                   ))}
                 </tbody>

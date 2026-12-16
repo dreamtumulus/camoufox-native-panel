@@ -26,7 +26,7 @@ failure, cancellation or loss of authority; it cannot adopt a replacement browse
 
 For a declared profile screen, headed launches use Camoufox's public empty
 `Screen` constraint. This prevents an implicit host-monitor bound from rejecting
-fpgen's intermediate sample before the saved screen is applied. Profile hardware
+the native generator's intermediate identity before the saved screen is applied. Profile hardware
 and explicit caller constraints are preserved; there is no browser fork or launch
 retry. A real-browser regression simulates the observed `RestrictiveConstraints`
 failure and checks the declared screen and stored pin after launch/close.

@@ -104,10 +104,6 @@ def synthetic_fpgen_for_offline_tests(request, monkeypatch):
         return
     import fpgen
 
-    from camoufox_pm.core import fingerprint_generator
-
-    monkeypatch.setattr(fingerprint_generator, "_ensure_fpgen_model", lambda: None)
-
     calls = 0
 
     def generate(conditions):
@@ -124,6 +120,51 @@ def synthetic_fpgen_for_offline_tests(request, monkeypatch):
         }
 
     monkeypatch.setattr(fpgen, "generate", generate)
+
+    if request.node.path.name in {
+        "test_fingerprint_generator.py",
+        "test_fingerprint_store.py",
+        "test_api_account_library.py",
+    }:
+        return
+
+    from camoufox_pm.core.fingerprint_generator import FingerprintGenerator
+    from camoufox_pm.core.models import BrowserSettings
+
+    native_calls = 0
+
+    async def generate_device(self, constraints=None, *, avoid_gpu=None, any_gpu=False):
+        nonlocal native_calls
+        native_calls += 1
+        requested = constraints.model_dump() if isinstance(constraints, BrowserSettings) else (constraints or {})
+        os_name = requested.get("os") or "windows"
+        width = 1919 + native_calls
+        renderer = "GPU B" if avoid_gpu else "GPU A"
+        pin = {
+            "navigator.userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0",
+            "navigator.hardwareConcurrency": 8,
+            "navigator.deviceMemory": 8,
+            "navigator.maxTouchPoints": 0,
+            "screen.width": width,
+            "screen.height": 1080,
+            "webGl:renderer": renderer,
+        }
+        settings = BrowserSettings(
+            os=os_name,
+            screen=f"{width}x1080",
+            hardware_concurrency=8,
+            device_memory=8,
+            fingerprint_source="fpgen",
+        )
+        region = requested.get("region")
+        if region:
+            settings.languages = self.language_sets.get(region, ["en-US", "en"])
+            settings.locale = self.locale_map.get(region, "en_US")
+            settings.timezone = self.timezone_map.get(region, "UTC")
+            settings.geolocation = self._geolocation_for_region(region)
+        return settings, pin
+
+    monkeypatch.setattr(FingerprintGenerator, "generate_device", generate_device)
 
 
 @pytest.fixture(autouse=True)

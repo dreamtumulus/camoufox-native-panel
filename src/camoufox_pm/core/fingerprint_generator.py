@@ -1,34 +1,10 @@
-"""Generate Firefox device fingerprints with Scrapfly's Bayesian fpgen model."""
+"""Generate persistent device identities through Camoufox's complete launch pipeline."""
 
 import asyncio
 import random
-from functools import lru_cache
 from typing import Any
 
-from .models import BrowserSettings
-
-_FPGEN_OS = {"windows": "Windows", "macos": "MacOS", "linux": "Linux"}
-_FPGEN_TO_CAMOUFOX_OS = {value.lower(): key for key, value in _FPGEN_OS.items()}
-
-
-@lru_cache(maxsize=1)
-def _ensure_fpgen_model() -> None:
-    from camoucore.fpgen_model import ensure_fpgen_model
-
-    ensure_fpgen_model()
-
-
-def generate_fpgen_fingerprint(os_name: str | list[str] | tuple[str, ...] | None = None) -> dict:
-    """Draw one complete Firefox fingerprint, optionally constrained by OS."""
-    _ensure_fpgen_model()
-    import fpgen
-
-    conditions: dict[str, Any] = {"browser": "Firefox"}
-    if isinstance(os_name, str):
-        conditions["os"] = _FPGEN_OS.get(os_name, os_name)
-    elif os_name:
-        conditions["os"] = tuple(_FPGEN_OS.get(name, name) for name in os_name)
-    return fpgen.generate(conditions)
+from .models import BrowserSettings, Profile
 
 
 def _integer(value: Any) -> int | None:
@@ -36,7 +12,7 @@ def _integer(value: Any) -> int | None:
 
 
 class FingerprintGenerator:
-    """Generate realistic, Camoufox-friendly browser constraints with fpgen."""
+    """Generate identities with Camoufox's own generator and coherence checks."""
 
     def __init__(self) -> None:
         self._last_gpu: str | None = None
@@ -99,42 +75,13 @@ class FingerprintGenerator:
         avoid_gpu: str | None = None,
         any_gpu: bool = False,
     ) -> tuple[BrowserSettings, dict]:
-        """Return a new device sample, rejecting a consecutive or current GPU repeat.
-
-        With `any_gpu` the first draw is taken whatever its card, and is not
-        remembered as the last one given: for a caller that keeps its machines
-        apart by the whole sample. Nearly every macOS sample has the one card,
-        so a different one cannot be asked for there time after time.
-        """
+        """Return editable settings and Camoufox's fully resolved native configuration."""
         if isinstance(constraints, BrowserSettings):
             constraints = constraints.model_dump()
 
         requested = constraints or {}
-        rejected_gpus = set() if any_gpu else {self._last_gpu, avoid_gpu} - {None}
-        for attempt in range(12):
-            fingerprint = await asyncio.to_thread(generate_fpgen_fingerprint, requested.get("os"))
-            gpu = (fingerprint.get("gpu") or {}).get("renderer")
-            if gpu and gpu in rejected_gpus:
-                if attempt + 1 == 12:
-                    raise ValueError("Could not generate a different GPU; retry")
-                continue
-            if gpu and not any_gpu:
-                self._last_gpu = gpu
-            break
-        navigator = fingerprint.get("navigator") or {}
-        screen = fingerprint.get("screen") or {}
-        width, height = _integer(screen.get("width")), _integer(screen.get("height"))
-        os_name = _FPGEN_TO_CAMOUFOX_OS.get(str(fingerprint.get("os", "")).lower())
-        if os_name is None:
-            os_name = requested.get("os") or "windows"
-
         settings = BrowserSettings(
-            os=os_name,
-            screen=f"{width}x{height}" if width and height else "1920x1080",
-            hardware_concurrency=_integer(navigator.get("hardwareConcurrency")),
-            device_memory=_integer(navigator.get("deviceMemory")),
-            max_touch_points=_integer(navigator.get("maxTouchPoints")) or 0,
-            fingerprint_source="fpgen",
+            os=requested.get("os") or "windows", fingerprint_source="fpgen"
         )
         region = requested.get("region")
         if region:
@@ -142,7 +89,32 @@ class FingerprintGenerator:
             settings.locale = self.locale_map.get(region, "en_US")
             settings.timezone = self.timezone_map.get(region, "UTC")
             settings.geolocation = self._geolocation_for_region(region)
-        return settings, fingerprint
+
+        from . import fingerprint_store
+
+        rejected_gpus = set() if any_gpu else {self._last_gpu, avoid_gpu} - {None}
+        for attempt in range(12):
+            options = Profile(name="generator", browser_settings=settings).to_camoufox_launch_options()
+            pin = await asyncio.to_thread(fingerprint_store.resolve, options)
+            if not pin:
+                raise RuntimeError("Camoufox could not resolve a native fingerprint")
+            gpu = pin.get("webGl:renderer")
+            if gpu and gpu in rejected_gpus:
+                if attempt + 1 == 12:
+                    raise ValueError("Could not generate a different GPU; retry")
+                continue
+            if gpu and not any_gpu:
+                self._last_gpu = gpu
+            break
+
+        settings.os = fingerprint_store.pinned_os(pin) or settings.os
+        width, height = _integer(pin.get("screen.width")), _integer(pin.get("screen.height"))
+        if width and height:
+            settings.screen = f"{width}x{height}"
+        settings.hardware_concurrency = _integer(pin.get("navigator.hardwareConcurrency"))
+        settings.device_memory = _integer(pin.get("navigator.deviceMemory"))
+        settings.max_touch_points = _integer(pin.get("navigator.maxTouchPoints")) or 0
+        return settings, pin
 
     async def reset_fingerprint(self, profile_id: str) -> BrowserSettings:
         """Regenerate a fingerprint from scratch."""

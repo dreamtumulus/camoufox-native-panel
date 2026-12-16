@@ -27,7 +27,7 @@ ones. That keeps IDs unique and avoids overwriting a profile by accident. The
 response reports how many were created and any per-row errors.
 
 Imported profiles have no pinned machine: the spreadsheet does not carry one.
-Each gets its fingerprint on first launch, or you can pin a real device by
+Each gets its native fingerprint at creation, or you can pin a real device by
 creating the profile through the UI instead.
 
 ## Columns

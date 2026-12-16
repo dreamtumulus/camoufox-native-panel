@@ -263,16 +263,16 @@ GET  /api/v1/profiles/{id}/stats
 ```
 
 A clone gets **its own machine**, not a copy of the source's. `regenerate_fingerprint`
-defaults to true, which drops the pinned fingerprint so the copy's first launch
-resolves a new one — two profiles sharing a pin would report the same GPU, screen,
+defaults to true, which resolves a different native configuration for the copy —
+two profiles sharing a pin would report the same GPU, screen,
 core count and noise seeds forever, which is provably one computer. Pass
 `{"regenerate_fingerprint": false}` to copy the machine as well, and know what you
 are asking for.
 
-`reset-fingerprint` without a preset draws a new fpgen identity **and drops the
-pinned machine**, so the next launch assigns fresh hardware. Send
-`{"fingerprint_preset": "windows:42"}` to pin that real device immediately;
-`{"fingerprint_preset": null}` explicitly selects fpgen. Profile browser settings
+`reset-fingerprint` without a preset resolves and stores a new Camoufox native
+configuration immediately. Send
+`{"fingerprint_preset": "windows:42"}` to pin that real device instead;
+`{"fingerprint_preset": null}` explicitly selects Camoufox native generation. Profile browser settings
 retain `fingerprint_source` and `fingerprint_preset_id`, and a pinned
 `fingerprint` summary repeats them as `source` and `preset_id`.
 
@@ -452,8 +452,8 @@ Launch responds with `status` (`launched`, or `already_running` if the profile's
 browser is already up), a `message` and the `process_id`. Closing a browser that
 is not running is a no-op reported as `status: "not_running"`, not an error.
 
-The first launch of a profile resolves its fingerprint and stores it; every
-launch after replays it. Closing the browser window yourself is detected and the
+Creation resolves a profile's native fingerprint and stores it; every launch
+replays it. Legacy profiles without a pin resolve it on their next launch. Closing the browser window yourself is detected and the
 session is cleaned up, so `/api/v1/browsers/active` reflects reality without
 polling the process table.
 

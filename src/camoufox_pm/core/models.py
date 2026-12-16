@@ -333,11 +333,11 @@ class Profile(BaseModel):
     # never writes it: the insert of a new row sets it and nothing changes it.
     email_allowed: bool = True
 
-    # The machine this profile pretends to be, resolved once on first launch and
-    # replayed from then on so the profile does not look like new hardware every
-    # session. See core/fingerprint_store.py for what is frozen and what is not.
+    # The machine this profile pretends to be, resolved by Camoufox at creation
+    # and replayed across launches. See core/fingerprint_store.py for what is
+    # frozen and what is not.
     fingerprint: dict[str, Any] | None = None
-    # Raw fpgen draw awaiting its first resolution. Kept out of API responses;
+    # Legacy raw draw awaiting resolution. Native generation leaves this empty.
     # cleared once the corresponding Camoufox pin has been saved.
     fpgen_sample: dict[str, Any] | None = None
 

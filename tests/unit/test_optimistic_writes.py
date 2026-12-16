@@ -247,6 +247,8 @@ async def test_an_edit_after_a_launch_keeps_the_pinned_machine(profile_manager, 
     )
 
     profile = await profile_manager.create_profile(name="p")
+    profile.fingerprint = None
+    await profile_manager.storage.update_profile(profile)
     await profile_manager.launch_browser(profile.id)
 
     await profile_manager.update_profile(profile.id, {"notes": "edited after the launch"})
@@ -278,6 +280,8 @@ async def test_an_edit_made_while_a_launch_resolves_is_not_reverted(profile_mana
         return FakeSession()
 
     profile = await profile_manager.create_profile(name="before the launch")
+    profile.fingerprint = None
+    await profile_manager.storage.update_profile(profile)
 
     def resolve_slowly(*_args, **_kwargs):
         # Another instance saving mid-resolve. Written through the connection

@@ -154,9 +154,10 @@ class ProfileManager:
         use_real_device: bool = False,
     ) -> None:
         if generate_fingerprint:
-            fingerprint, sample = await self.fingerprint_generator.generate_device(browser_settings)
+            fingerprint, pin = await self.fingerprint_generator.generate_device(browser_settings)
             profile.browser_settings = fingerprint
-            profile.fpgen_sample = sample
+            profile.fingerprint = pin
+            profile.fpgen_sample = None
 
         if browser_settings:
             if isinstance(browser_settings, BrowserSettings):
@@ -563,15 +564,10 @@ class ProfileManager:
         # Generate a new fingerprint if requested
         if regenerate_fingerprint:
             for attempt in range(12):
-                fingerprint, sample = await self.fingerprint_generator.generate_device()
+                fingerprint, pin = await self.fingerprint_generator.generate_device()
                 new_profile.browser_settings = fingerprint
-                new_profile.fpgen_sample = sample
-                # And drop the pinned machine, which the copy above brought along.
-                # Without this the clone reported the same GPU, screen, core count
-                # and noise seeds as its source for the rest of its life: two
-                # profiles that are provably one computer. The next launch pins a new
-                # one, exactly as it does for a profile that has never run.
-                new_profile.fingerprint = None
+                new_profile.fingerprint = pin
+                new_profile.fpgen_sample = None
                 try:
                     fingerprint_store.assert_unique(self.storage.db._connection, new_profile)
                     break
@@ -623,7 +619,7 @@ class ProfileManager:
     async def rotate_profile_fingerprint(
         self, profile_id: str, fingerprint_preset: str | None = None
     ) -> Profile | None:
-        """Rotate a profile's fingerprint using fpgen or a selected real device."""
+        """Rotate a profile's fingerprint through Camoufox or a selected real device."""
         logger.info(f"Rotating fingerprint for profile {profile_id}")
 
         profile = await self.get_profile(profile_id)
@@ -638,15 +634,12 @@ class ProfileManager:
             new_fingerprint = profile.browser_settings
         else:
             for attempt in range(12):
-                new_fingerprint, sample = await self.fingerprint_generator.generate_device(
+                new_fingerprint, pin = await self.fingerprint_generator.generate_device(
                     {"os": profile.browser_settings.os}, avoid_gpu=previous_gpu
                 )
                 profile.browser_settings = new_fingerprint
-                profile.fpgen_sample = sample
-                # Drop the pinned machine too, otherwise the profile would keep the old
-                # hardware forever and only its high-level settings would change. The
-                # next launch resolves and pins a new one.
-                profile.fingerprint = None
+                profile.fingerprint = pin
+                profile.fpgen_sample = None
                 try:
                     fingerprint_store.assert_unique(self.storage.db._connection, profile)
                     break

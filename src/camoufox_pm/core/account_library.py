@@ -161,7 +161,7 @@ def read_options(
     if os not in OS_NAMES:
         raise refuse("Choose Windows, macOS or Linux.")
     if source not in SOURCES:
-        raise refuse("Choose fpgen or a real device preset.")
+        raise refuse("Choose Camoufox native generation or a real device preset.")
     tags = [tag.strip() for tag in languages.split(",") if tag.strip()]
     if not 1 <= len(tags) <= 10 or not all(_LANGUAGE.fullmatch(tag) for tag in tags):
         raise refuse("Enter languages such as en-US, en.")
@@ -833,7 +833,7 @@ class AccountLibrary:
         for _ in range(_FPGEN_ATTEMPTS):
             # Whatever card is drawn: two accounts may have the same one, as two
             # real computers do. What may not repeat is the whole machine, below.
-            drawn, sample = await self.manager.fingerprint_generator.generate_device(
+            drawn, pin = await self.manager.fingerprint_generator.generate_device(
                 {"os": options.os}, any_gpu=True
             )
             # The page is shown this computer's card, not the one drawn: a
@@ -849,7 +849,7 @@ class AccountLibrary:
             settings = BrowserSettings(
                 **{**drawn.model_dump(), **chosen, "fingerprint_source": "fpgen"}
             )
-            key = fingerprint_store._identity_key(settings.model_dump(), sample, None)
+            key = fingerprint_store._identity_key(settings.model_dump(), None, pin)
             if (
                 key is None
                 or self.connection.execute(
@@ -857,16 +857,10 @@ class AccountLibrary:
                 ).fetchone()
             ):
                 continue
-            # Resolved now, not at the first launch: the row holds the whole machine.
-            pin = await asyncio.to_thread(
-                fingerprint_store.resolve, self._launch_options(settings), None, sample
-            )
-            if not pin:
-                return None
             return _Identity(
                 settings=settings,
                 pin=pin,
-                sample=sample,
+                sample=None,
                 preset_id=None,
                 key=key,
                 device_memory=settings.device_memory,

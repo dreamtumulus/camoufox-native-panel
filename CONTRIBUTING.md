@@ -15,7 +15,10 @@ uv sync --extra dev --extra chrome-migration
 uv run camoufox fetch
 ```
 
-The original Scrapfly fpgen generator uses the verified model pinned by the official Camoufox runtime. Desktop builds package that model so generation does not depend on a model download at first launch.
+Camoufox owns synthetic identity generation through its complete ``launch_options``
+pipeline. The manager supplies OS and display constraints, then stores only the
+final resolved configuration. It does not generate or inject a raw fpgen sample;
+fpgen remains an internal dependency of the official Camoufox runtime.
 
 The frontend is a Next.js app in `web/`. It needs Node.js 20.19+ — ESLint 10's
 floor; building the bundle alone works from 20.9:

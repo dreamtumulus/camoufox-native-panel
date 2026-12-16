@@ -51,8 +51,8 @@ async def test_native_fingerprint_preview_uses_fpgen_without_saving_a_profile(cl
     assert response.status_code == 200
     data = response.json()["data"]
     assert data["browser_settings"]["fingerprint_source"] == "fpgen"
-    assert data["sample"]["browser"] == "Firefox"
-    assert data["sample"]["os"] == "Windows"
+    assert data["config"]["navigator.userAgent"]
+    assert data["config"]["webGl:renderer"]
     assert (await client.get("/api/v1/system/status")).json()["total_profiles"] == 0
 
 

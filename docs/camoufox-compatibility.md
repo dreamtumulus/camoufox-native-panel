@@ -8,9 +8,10 @@ The project lockfile uses **Camoufox 0.5.11**, **Camoucat 0.5.12**, **Playwright
 wrapper's paired [**159.0-beta.48** browser](https://github.com/daijro/camoucat/releases/tag/v159.0-beta.48).
 This release requires Python 3.11 or newer. Upstream renamed the browser and its
 runtime to Camoucat/Camoucore; the `camoufox` package remains the compatibility
-API used by the manager. Direct synthetic profile generation uses the original
-[Scrapfly fpgen](https://github.com/scrapfly/fingerprint-generator) model, pinned and
-installed by the official Camoucore runtime before the generator is imported.
+API used by the manager. Synthetic profile generation is owned entirely by
+Camoufox's ``launch_options`` pipeline. Its internal fpgen model is pinned and
+installed by the official Camoucore runtime; the manager never supplies a raw
+custom fingerprint.
 Upstream now ships uBlock Origin inside each browser archive. The manager checks
 the executable and bundled add-on manifest together before reporting readiness.
 

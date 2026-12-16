@@ -59,7 +59,8 @@ async def test_fresh_profiles_and_proxy_copies_are_independent_and_receipts_have
     assert [row["status"] for row in result["items"]] == ["created", "created"]
     profiles = [await profile_manager.get_profile(row["profile_id"]) for row in result["items"]]
     assert profiles[0].id != profiles[1].id and profiles[0].storage_path != profiles[1].storage_path
-    assert all(p.fingerprint is None and p.tags == ["work"] for p in profiles)
+    assert all(p.fingerprint is not None and p.tags == ["work"] for p in profiles)
+    assert profiles[0].fingerprint != profiles[1].fingerprint
     assert [p.proxy.server for p in profiles] == ["host0:1080", "host1:1080"]
     assert all(p.proxy.password == "private-password" for p in profiles)
     assert "private-password" not in json.dumps(result) and "private-user" not in json.dumps(result)

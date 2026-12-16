@@ -216,7 +216,7 @@ class ProfileResponse(BaseModel):
     fingerprint: dict[str, Any] | None = Field(
         None,
         description=(
-            "Summary of the pinned machine, null until the first launch. Its values "
+            "Summary of the pinned machine, available at creation for native profiles. Its values "
             "come from Camoufox and may gain keys as Camoufox changes; not frozen "
             "by the API contract."
         ),
