@@ -196,7 +196,7 @@ async def restart_system():
 )
 async def generate_fingerprint_preview(request: FingerprintGenerateRequest):
     settings, config = await get_profile_manager().fingerprint_generator.generate_device(
-        {"os": request.os}, any_gpu=True
+        {"os": request.os}
     )
     return ApiResponse(
         success=True,

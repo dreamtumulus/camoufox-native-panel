@@ -15,7 +15,6 @@ class FingerprintGenerator:
     """Generate identities with Camoufox's own generator and coherence checks."""
 
     def __init__(self) -> None:
-        self._last_gpu: str | None = None
         self.language_sets = {
             "us": ["en-US", "en"],
             "uk": ["en-GB", "en"],
@@ -64,16 +63,13 @@ class FingerprintGenerator:
     async def generate_fingerprint(
         self, constraints: dict[str, Any] | BrowserSettings | None = None
     ) -> BrowserSettings:
-        """Draw a coherent fpgen sample and retain its user-editable constraints."""
+        """Draw a coherent native identity and retain its user-editable constraints."""
         settings, _ = await self.generate_device(constraints)
         return settings
 
     async def generate_device(
         self,
         constraints: dict[str, Any] | BrowserSettings | None = None,
-        *,
-        avoid_gpu: str | None = None,
-        any_gpu: bool = False,
     ) -> tuple[BrowserSettings, dict]:
         """Return editable settings and Camoufox's fully resolved native configuration."""
         if isinstance(constraints, BrowserSettings):
@@ -92,20 +88,10 @@ class FingerprintGenerator:
 
         from . import fingerprint_store
 
-        rejected_gpus = set() if any_gpu else {self._last_gpu, avoid_gpu} - {None}
-        for attempt in range(12):
-            options = Profile(name="generator", browser_settings=settings).to_camoufox_launch_options()
-            pin = await asyncio.to_thread(fingerprint_store.resolve, options)
-            if not pin:
-                raise RuntimeError("Camoufox could not resolve a native fingerprint")
-            gpu = pin.get("webGl:renderer")
-            if gpu and gpu in rejected_gpus:
-                if attempt + 1 == 12:
-                    raise ValueError("Could not generate a different GPU; retry")
-                continue
-            if gpu and not any_gpu:
-                self._last_gpu = gpu
-            break
+        options = Profile(name="generator", browser_settings=settings).to_camoufox_launch_options()
+        pin = await asyncio.to_thread(fingerprint_store.resolve, options)
+        if not pin:
+            raise RuntimeError("Camoufox could not resolve a native fingerprint")
 
         settings.os = fingerprint_store.pinned_os(pin) or settings.os
         width, height = _integer(pin.get("screen.width")), _integer(pin.get("screen.height"))

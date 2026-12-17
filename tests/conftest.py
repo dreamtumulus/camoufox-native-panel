@@ -133,13 +133,13 @@ def synthetic_fpgen_for_offline_tests(request, monkeypatch):
 
     native_calls = 0
 
-    async def generate_device(self, constraints=None, *, avoid_gpu=None, any_gpu=False):
+    async def generate_device(self, constraints=None):
         nonlocal native_calls
         native_calls += 1
         requested = constraints.model_dump() if isinstance(constraints, BrowserSettings) else (constraints or {})
         os_name = requested.get("os") or "windows"
         width = 1919 + native_calls
-        renderer = "GPU B" if avoid_gpu else "GPU A"
+        renderer = "GPU A"
         pin = {
             "navigator.userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0",
             "navigator.hardwareConcurrency": 8,

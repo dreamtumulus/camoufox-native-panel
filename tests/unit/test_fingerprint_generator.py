@@ -97,34 +97,16 @@ async def test_rotating_keeps_the_os_and_does_not_move_the_profile(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_consecutive_devices_do_not_repeat_the_gpu(monkeypatch):
-    pins = iter((PIN, {**PIN, "webGl:renderer": "GPU B"}))
-    monkeypatch.setattr(fingerprint_store, "resolve", lambda *_args: next(pins))
+async def test_consecutive_devices_accept_the_gpu_camoufox_draws(monkeypatch):
+    calls = native_pin(monkeypatch)
     generator = FingerprintGenerator()
 
     _, first = await generator.generate_device({"os": "windows"})
     _, second = await generator.generate_device({"os": "windows"})
 
     assert first["webGl:renderer"] == "GPU A"
-    assert second["webGl:renderer"] == "GPU B"
-
-
-@pytest.mark.asyncio
-async def test_a_caller_may_take_whichever_card_is_drawn(monkeypatch):
-    calls = 0
-
-    def resolve(options):
-        nonlocal calls
-        calls += 1
-        return {**PIN, "screen.width": 1440 + calls, "screen.height": 900}
-
-    monkeypatch.setattr(fingerprint_store, "resolve", resolve)
-    generator = FingerprintGenerator()
-
-    _, first = await generator.generate_device({"os": "macos"}, any_gpu=True)
-    _, second = await generator.generate_device({"os": "macos"}, any_gpu=True)
-
-    assert (first["webGl:renderer"], second["webGl:renderer"], calls) == ("GPU A", "GPU A", 2)
+    assert second["webGl:renderer"] == "GPU A"
+    assert len(calls) == 2
 
 
 @pytest.mark.asyncio

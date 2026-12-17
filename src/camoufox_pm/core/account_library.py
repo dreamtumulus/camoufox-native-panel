@@ -834,7 +834,7 @@ class AccountLibrary:
             # Whatever card is drawn: two accounts may have the same one, as two
             # real computers do. What may not repeat is the whole machine, below.
             drawn, pin = await self.manager.fingerprint_generator.generate_device(
-                {"os": options.os}, any_gpu=True
+                {"os": options.os}
             )
             # The page is shown this computer's card, not the one drawn: a
             # machine that card cannot belong to is drawn again.

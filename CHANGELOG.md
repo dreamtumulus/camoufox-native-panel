@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-17
+
+### Fixed
+
+- Accept the GPU Camoufox draws instead of retrying until profile creation fails; repeated GPUs remain valid across distinct native fingerprints.
+
 ## [0.9.1] - 2026-12-16
 
 ### Fixed
@@ -1372,9 +1378,10 @@ First public release after a comprehensive revamp.
   Camoufox owns fingerprint generation for consistency.
 - Committed profile data, leaked proxy credentials, and duplicate/backup files.
 
-[Unreleased]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.9.1...HEAD
-[0.9.1]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.9.0...v0.9.1
-[0.9.0]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.8...v0.9.0
+[Unreleased]: https://github.com/dreamtumulus/camoufox-native-panel/compare/v0.9.2...HEAD
+[0.9.2]: https://github.com/dreamtumulus/camoufox-native-panel/compare/v0.9.1...v0.9.2
+[0.9.1]: https://github.com/dreamtumulus/camoufox-native-panel/compare/v0.9.0...v0.9.1
+[0.9.0]: https://github.com/dreamtumulus/camoufox-native-panel/compare/v0.8.8...v0.9.0
 [0.8.8]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.6...v0.8.8
 [0.8.6]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.5...v0.8.6
 [0.8.5]: https://github.com/dreamtumulus/camoufox-profile-manager-custom/compare/v0.8.4...v0.8.5

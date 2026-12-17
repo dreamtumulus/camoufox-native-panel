@@ -440,13 +440,13 @@ async def test_rotating_retries_a_duplicate_native_draw(profile_manager, monkeyp
 
 
 @pytest.mark.asyncio
-async def test_rotating_stores_the_new_native_gpu(profile_manager):
+async def test_rotating_stores_the_native_gpu_even_when_it_matches(profile_manager):
     profile = await pin(profile_manager, await profile_manager.create_profile(name="p"))
 
     rotated = await profile_manager.rotate_profile_fingerprint(profile.id)
 
     assert rotated is not None
-    assert rotated.fingerprint["webGl:renderer"] == "GPU B"
+    assert rotated.fingerprint["webGl:renderer"] == "GPU A"
     assert rotated.fpgen_sample is None
     assert rotated.browser_settings.os == "windows"
 
