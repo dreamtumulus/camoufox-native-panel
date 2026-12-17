@@ -88,9 +88,9 @@ camoufox-sync-relay = "camoufox_pm.sync.relay_cli:main"
 camoufox-sync-recovery = "camoufox_pm.sync.recovery_workflow:main"
 
 [project.urls]
-Homepage = "https://github.com/polyackiy/camoufox-profile-manager"
-Repository = "https://github.com/polyackiy/camoufox-profile-manager"
-Issues = "https://github.com/polyackiy/camoufox-profile-manager/issues"
+Homepage = "https://github.com/dreamtumulus/camoufox-native-panel"
+Repository = "https://github.com/dreamtumulus/camoufox-native-panel"
+Issues = "https://github.com/dreamtumulus/camoufox-native-panel/issues"
 
 [build-system]
 requires = ["hatchling"]

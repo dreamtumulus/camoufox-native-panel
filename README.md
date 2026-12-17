@@ -1,6 +1,6 @@
 # 赵露思 上号系统
 
-[![CI](https://github.com/polyackiy/camoufox-profile-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/polyackiy/camoufox-profile-manager/actions/workflows/ci.yml)
+[![CI](https://github.com/dreamtumulus/camoufox-native-panel/actions/workflows/ci.yml/badge.svg)](https://github.com/dreamtumulus/camoufox-native-panel/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Camoufox](https://img.shields.io/badge/browser-Camoufox-orange.svg)](https://github.com/daijro/camoufox)
@@ -13,10 +13,8 @@ Each profile is **one long-lived machine**. It keeps the same fingerprint every
 session, along with its own cookies, storage and history, so an account opened
 from it in January still looks like the same computer in June.
 
-> **Desktop release:** [download the latest custom release](https://github.com/dreamtumulus/camoufox-profile-manager-custom/releases/latest) from **Assets**. macOS
-> Apple Silicon and Intel, plus Windows x64, are produced by CI with Camoufox bundled.
-> Releases remain unsigned; certificates and macOS notarization are not planned
-> and are not release requirements. OS security warnings can appear.
+> **Desktop release:** [download the latest native-panel release](https://github.com/dreamtumulus/camoufox-native-panel/releases/latest) from **Assets**. The Windows x64 installer and portable package include the matching Camoufox browser.
+> Releases remain unsigned, so Windows can show a security warning.
 > See [Getting started](docs/getting-started.md) / [Начало работы](docs/getting-started.ru.md).
 > See [installation evidence and coverage limits](docs/desktop-acceptance.md).
 > Chrome migration remains experimental.
@@ -126,23 +124,21 @@ of plausible parts.
 
 ### Desktop app — recommended
 
-1. Open [Releases](https://github.com/dreamtumulus/camoufox-profile-manager-custom/releases)
-   and choose the installer in **Assets** for your computer:
+1. Open [Releases](https://github.com/dreamtumulus/camoufox-native-panel/releases)
+   and choose a Windows x64 package in **Assets**:
 
-   | Computer | Download |
+   | Package | Download |
    | --- | --- |
-   | Mac, Apple Silicon (M1 or newer) | `camoufox-pm-macos-arm64.dmg` |
-   | Mac, Intel | `camoufox-pm-macos-x86_64.dmg` |
-   | Windows 10/11, Intel/AMD 64-bit | `camoufox-pm-windows-x86_64-setup.exe` |
-   | Ubuntu 22.04+/compatible Debian, Intel/AMD 64-bit | `camoufox-pm-linux-x86_64.deb` |
+   | Installer | `camoufox-native-panel-windows-x86_64-setup.exe` |
+   | Portable ZIP | `camoufox-native-panel-windows-x86_64-portable.zip` |
 
-2. Install and open **赵露思 上号系统**. You do not need Python, Node.js
-   or a terminal. On Mac, drag the app into Applications first.
-3. The matching Camoufox browser is included in the desktop installer and is
+2. Run the installer, or extract the portable ZIP and open `camoufox-pm.exe`.
+   You do not need Python, Node.js or a terminal.
+3. The matching Camoufox browser is included in both packages and is
    provisioned automatically on first launch. Create your first profile directly.
 
-Older releases may only offer Python packages. Desktop installers are unsigned
-under the [release policy](docs/signing.md); macOS/Windows can show a security warning.
+Desktop packages are unsigned under the [release policy](docs/signing.md);
+Windows can show a security warning.
 Read the [short beginner guide](docs/getting-started.md) for installation,
 profile archives, Trash, updates, and where your data lives.
 
@@ -151,8 +147,8 @@ profile archives, Trash, updates, and where your data lives.
 Install [uv](https://docs.astral.sh/uv/) and Node.js 20.9+; uv manages Python.
 
 ```bash
-git clone https://github.com/polyackiy/camoufox-profile-manager.git
-cd camoufox-profile-manager
+git clone https://github.com/dreamtumulus/camoufox-native-panel.git
+cd camoufox-native-panel
 uv sync --extra desktop
 uv run python scripts/build_webui.py
 uv run python -m camoufox_pm.desktop
